@@ -168,13 +168,14 @@ func get_speaker_meta(face_override : String = "") -> Dictionary:
 			meta = (value as Dictionary).duplicate(true)
 	elif node is Char:
 		var actor_def : OverworldActorDef = (node as Char).get_actor_def()
-		if actor_def != null and not actor_def.portrait_path.is_empty():
-			meta = {
-				"actor_id": String(actor_def.id),
-				"portrait_path": actor_def.portrait_path,
-				"portrait_offset": actor_def.portrait_offset,
-				"face": actor_def.default_face,
-			}
+		if actor_def != null and (not actor_def.portrait_path.is_empty() or not actor_def.voice.is_empty()):
+			meta = {"actor_id": String(actor_def.id)}
+			if not actor_def.portrait_path.is_empty():
+				meta["portrait_path"] = actor_def.portrait_path
+				meta["portrait_offset"] = actor_def.portrait_offset
+				meta["face"] = actor_def.default_face
+			if not actor_def.voice.is_empty():
+				meta["voice"] = actor_def.voice
 	var face : String = face_override.strip_edges()
 	if not face.is_empty():
 		meta["face"] = face

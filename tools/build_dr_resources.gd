@@ -41,6 +41,7 @@ const ACTOR_SPECS : Array[Dictionary] = [
 		"portrait_path": "face/susie",
 		"portrait_offset": Vector2(-5.0, 0.0),
 		"default_face": "neutral",
+		"voice": "susie",
 		"resource_path": "res://src/game/overworld/actors/susie_dark.tres",
 	},
 	{
@@ -54,6 +55,7 @@ const ACTOR_SPECS : Array[Dictionary] = [
 		"portrait_path": "face/ralsei",
 		"portrait_offset": Vector2(-15.0, -10.0),
 		"default_face": "neutral",
+		"voice": "ralsei",
 		"resource_path": "res://src/game/overworld/actors/ralsei_dark.tres",
 	},
 	{
@@ -67,6 +69,7 @@ const ACTOR_SPECS : Array[Dictionary] = [
 		"portrait_path": "face/ralsei_hat",
 		"portrait_offset": Vector2(-15.0, -10.0),
 		"default_face": "neutral",
+		"voice": "ralsei",
 		"resource_path": "res://src/game/overworld/actors/ralsei_dark_ch1.tres",
 	},
 	# Light world actor variants (selected by OverworldActors.get_def_for_world when the room/
@@ -90,6 +93,7 @@ const ACTOR_SPECS : Array[Dictionary] = [
 		"portrait_path": "face/susie",
 		"portrait_offset": Vector2(-5.0, 0.0),
 		"default_face": "neutral",
+		"voice": "susie",
 		"resource_path": "res://src/game/overworld/actors/susie_light.tres",
 	},
 	{
@@ -175,6 +179,7 @@ func _init() -> void:
 		actor_def.portrait_path = String(spec.get("portrait_path", ""))
 		actor_def.portrait_offset = spec.get("portrait_offset", Vector2.ZERO) as Vector2
 		actor_def.default_face = String(spec.get("default_face", ""))
+		actor_def.voice = String(spec.get("voice", ""))
 
 		var actor_path : String = spec["resource_path"] as String
 		if not _save_resource(actor_def, actor_path, failures):

@@ -276,17 +276,22 @@ func get_next_text() -> String:
 ## Deltarune dialog-box speaker metadata for the NPC's current actor/world definition.
 ## Returns an empty dictionary for text-only NPCs / actors without a portrait (Kris, Frisk).
 func get_speaker_meta() -> Dictionary:
-	if _actor_def == null or _actor_def.portrait_path.is_empty():
+	if _actor_def == null:
 		return {}
-	var face : String = portrait_face.strip_edges()
-	if face.is_empty():
-		face = _actor_def.default_face
-	return {
-		"actor_id": String(_actor_def.id),
-		"portrait_path": _actor_def.portrait_path,
-		"portrait_offset": _actor_def.portrait_offset,
-		"face": face,
-	}
+	var has_portrait : bool = not _actor_def.portrait_path.is_empty()
+	if not has_portrait and _actor_def.voice.is_empty():
+		return {}
+	var meta : Dictionary = {"actor_id": String(_actor_def.id)}
+	if has_portrait:
+		var face : String = portrait_face.strip_edges()
+		if face.is_empty():
+			face = _actor_def.default_face
+		meta["portrait_path"] = _actor_def.portrait_path
+		meta["portrait_offset"] = _actor_def.portrait_offset
+		meta["face"] = face
+	if not _actor_def.voice.is_empty():
+		meta["voice"] = _actor_def.voice
+	return meta
 
 
 func interact(player : Node2D, facing : int) -> void:

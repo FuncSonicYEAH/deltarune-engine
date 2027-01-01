@@ -218,7 +218,19 @@ func _build_text_typer() -> void:
 	_text_typer.name = "Text"
 	_text_typer.font_override = engine_font
 	_text_typer.line_height_override = _line_height
-	_text_typer.voice = -1
+	var voice_path : String = ""
+	if speaker != null and is_instance_valid(speaker):
+		if speaker.has_method("get_speaker_meta"):
+			var meta_value : Variant = speaker.call("get_speaker_meta")
+			if meta_value is Dictionary:
+				voice_path = OverworldActors.voice_sound_for_meta(meta_value as Dictionary)
+		if voice_path.is_empty() and speaker.has_method("get_actor_id"):
+			voice_path = OverworldActors.voice_sound_for_actor(speaker.call("get_actor_id"))
+	if voice_path.is_empty():
+		_text_typer.voice = -1
+	else:
+		_text_typer.voice = 0
+		_text_typer.voice_sound = voice_path
 	_text_typer.skippable = false
 	_text_typer.shadow = false
 	_text_typer.outline = false

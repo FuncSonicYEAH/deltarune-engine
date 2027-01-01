@@ -253,10 +253,15 @@ func _check_limit_and_empty_cancel() -> void:
 
 func _check_initial_alpha_before_first_process() -> void:
 	_clear_inputs()
+	_boot.audio.stop_all_bgm()
 	var panel : MainMenuFileSelect = MainMenuFileSelect.open(_boot, 2, 0.0, 12.0, 0.3)
 	_check(panel != null and _approx(panel.content_alpha, 0.0)
 		and panel._view != null and _approx(panel._view.self_modulate.a, 0.0),
 		"file select should apply initial foreground alpha inside _on_init before any frame draws")
+	_check(panel != null and panel.is_bgm_playing()
+		and _boot.audio.get_bgm(0) == MainMenuFileSelect.BackgroundMusicPath
+		and _boot.audio.is_bgm_playing(0),
+		"file-select save screen should start its menu BGM")
 	_check(panel != null and panel.background != null
 		and panel.background.background_alpha >= 0.3
 		and panel.background.animation_sine >= 12.0,
@@ -264,6 +269,8 @@ func _check_initial_alpha_before_first_process() -> void:
 	if panel != null:
 		panel.close()
 	await _ticks(2)
+	_check(not _boot.audio.is_bgm_playing(0),
+		"closing the file-select screen with no previous BGM should stop its BGM")
 	var entry : MainMenuNameEntry = MainMenuNameEntry.open(_boot, 12.0, 0.3, 0.0)
 	_check(entry != null and _approx(entry.content_alpha, 0.0)
 		and entry._view != null and _approx(entry._view.self_modulate.a, 0.0),
@@ -295,6 +302,9 @@ func _check_room_fades_and_name_flow() -> void:
 	_check(not room.is_fading() and _approx(room.fade_alpha, 0.0)
 		and room.file_select != null and room.file_select.input_enabled,
 		"fade-in should finish at alpha 0 and enable file select input")
+	_check(room.file_select != null and room.file_select.is_bgm_playing()
+		and _boot.audio.get_bgm(0) == MainMenuFileSelect.BackgroundMusicPath,
+		"room_menu file select should play its save-screen BGM after fade-in")
 	_check(room.file_select.background != null
 		and room.file_select.background.background_alpha > 0.0,
 		"file select background should animate during the fade-in")

@@ -81,6 +81,7 @@ const GrayColor : Color = Color(128.0 / 255.0, 128.0 / 255.0, 128.0 / 255.0, 1.0
 const SaveOtherColor : Color = Color(68.0 / 255.0, 68.0 / 255.0, 68.0 / 255.0, 1.0)
 const SoulColor : Color = Color(1.0, 0.0, 0.0, 1.0)
 
+const BackgroundMusicPath : String = "res://assets/dr/audio/mod_menu.ogg"
 const FontPath : String = "res://assets/dr/fonts/main.ttf"
 const HeartPath : String = "res://assets/dr/sprites/player/heart.png"
 const DividerPath : String = "res://assets/dr/sprites/ui/box/dark/top.png"
@@ -99,6 +100,8 @@ var _saved_file : int = 0
 var _slot_has_save : Array[bool] = []
 var _slot_infos : Array[SaveZone] = []
 var _closed : bool = false
+var _bgm_started : bool = false
+var _bgm_previous : String = ""
 
 var _font : Font = null
 var _heart_texture : Texture2D = null
@@ -252,6 +255,7 @@ func _on_update(_delta : float) -> void:
 			_saved_file = 0
 			_state = StateMain
 			_sync_slot()
+			_start_bgm(boot_)
 			_redraw()
 		return
 
@@ -368,6 +372,7 @@ func _update_quit(boot_ : GameBootstrap, input : InputService) -> void:
 
 
 func _return_to_title() -> void:
+	_stop_bgm()
 	if return_to_title_action.is_valid():
 		return_to_title_action.call()
 		return
@@ -759,6 +764,41 @@ func _play(boot_ : GameBootstrap, sound_name : String) -> void:
 		boot_.audio.play_sound(sound_name)
 
 
+func _start_bgm(boot_ : GameBootstrap) -> void:
+	if _bgm_started or boot_ == null or boot_.audio == null:
+		return
+	if not ResourceLoader.exists(BackgroundMusicPath):
+		return
+	_bgm_previous = boot_.audio.get_bgm(0) if boot_.audio.is_bgm_playing(0) else ""
+	_bgm_started = true
+	if boot_.audio.is_bgm_playing(0) and boot_.audio.get_bgm(0) == BackgroundMusicPath:
+		return
+	boot_.audio.stop_bgm(0)
+	boot_.audio.play_bgm(0, BackgroundMusicPath, true)
+
+
+func _stop_bgm() -> void:
+	if not _bgm_started:
+		return
+	_bgm_started = false
+	var boot_ : GameBootstrap = boot
+	if boot_ == null or boot_.audio == null:
+		return
+	if not (boot_.audio.is_bgm_playing(0) and boot_.audio.get_bgm(0) == BackgroundMusicPath):
+		return
+	if not _bgm_previous.is_empty() and _bgm_previous != BackgroundMusicPath:
+		boot_.audio.play_bgm(0, _bgm_previous, true)
+	else:
+		boot_.audio.stop_bgm(0)
+
+
+## True while the save-menu BGM is the active slot-0 track.
+func is_bgm_playing() -> bool:
+	var boot_ : GameBootstrap = boot
+	return _bgm_started and boot_ != null and boot_.audio != null \
+		and boot_.audio.is_bgm_playing(0) and boot_.audio.get_bgm(0) == BackgroundMusicPath
+
+
 func close() -> void:
 	if _closed:
 		return
@@ -767,6 +807,7 @@ func close() -> void:
 
 
 func _exit_tree() -> void:
+	_stop_bgm()
 	# A cancelled save (or any panel teardown) must not leave a save-point respawn marker
 	# queued for a later save_game call.
 	if boot != null and boot.save != null:

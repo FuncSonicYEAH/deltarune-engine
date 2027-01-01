@@ -209,12 +209,19 @@ static func _normalize_speaker_meta(meta : Dictionary) -> Dictionary:
 	if source.has("x") or source.has("y"):
 		command_offset = Vector2(_meta_float(source.get("x", 0.0)), _meta_float(source.get("y", 0.0)))
 
+	var voice : String = ""
+	if source.has("voice"):
+		voice = _meta_string(source.get("voice")).strip_edges()
+	elif actor_def != null:
+		voice = actor_def.voice.strip_edges()
+
 	return {
 		"actor_id": actor_id,
 		"portrait_path": portrait_path,
 		"portrait_offset": portrait_offset,
 		"face": expression,
 		"offset": command_offset,
+		"voice": voice,
 	}
 
 
@@ -351,6 +358,11 @@ func face_path() -> String:
 ## Actor portrait_path of the current speaker (unchanged by [facec:...]).
 func face_source_portrait_path() -> String:
 	return _face_portrait_path
+
+
+## Resolved Kristal voice name for the current battle speaker ("" for none).
+func speaker_voice() -> String:
+	return String(_speaker_meta.get("voice", ""))
 
 
 func face_expression() -> String:

@@ -2460,10 +2460,14 @@ func set_dialog(text_value : String, choice : bool = false, second : bool = fals
 	# Reference: "{depth " + (int)DepthBattle.UiHigh + "}" where UI_HIGH = -700; the TextTyper
 	# depth setter maps depth d to z_index = -d, so this lands at z_index 700 (above the board).
 	var prefix : String = "{scale 2}{voice 1}{speed 2}{shadow true}{gui false}{depth %d}" % int(DepthBattle.UiHigh) \
-		+ ("{instant true}" if choice else "")
+		+ ("{instant true}" if choice or instant else "")
 	# Snapshot the original full markup before the typer starts mutating its copy on {insert}.
 	_dialog_markup[index] = prefix + text_value
 	var typer : TextTyper = TextTyper.create(self, _dialog_markup[index], Vector2(x, y), TextTyper.FontGroupDialog)
+	# Speaker actors with a Kristal voice (Susie/Ralsei) override the generic battle typer blip.
+	var speaker_voice : String = OverworldActors.voice_sound_for_meta(_dialog_meta[index])
+	if not speaker_voice.is_empty():
+		typer.voice_sound = speaker_voice
 	# The DR encounter textbox renders the text in main_mono at the bottom of the UI; the legacy
 	# board-space typer still drives DIALOG/RESULT completion but must not draw over the shell.
 	typer.visible = false

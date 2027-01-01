@@ -38,6 +38,8 @@ const SoulColor : Color = Color(1.0, 0.0, 0.0, 1.0)
 const CardFill : Color = Color(0.0, 0.0, 0.0, 0.5)
 
 const HeartPath : String = "res://assets/dr/sprites/player/heart_menu.png"
+## Save/load file-select screen BGM (shared menu loop).
+const BackgroundMusicPath : String = "res://assets/dr/audio/mod_menu.ogg"
 ## Saved room/area line size. The user-facing DR file card needs it at least as large as the
 ## main name/time text (the reference subfont was 16 px and read too small in this template).
 const FileMetaFontSize : int = 32
@@ -88,6 +90,8 @@ var background : DrMainMenuBackground = null
 
 var _result_timer : float = 0.0
 var _closed : bool = false
+var _bgm_started : bool = false
+var _bgm_previous : String = ""
 var _files : Array[Dictionary] = []
 var _heart_position : Vector2 = Vector2.ZERO
 var _heart_initialized : bool = false
@@ -150,6 +154,7 @@ func _on_init() -> void:
 		if _initial_bg_sine > 0.0 or _initial_bg_alpha > 0.0:
 			background.set_time_state(_initial_bg_sine, _initial_bg_alpha)
 	heart_target()
+	_start_bgm()
 
 
 func _on_update(delta : float) -> void:
@@ -217,6 +222,47 @@ func heart_target() -> Vector2:
 		_heart_position = target
 		_heart_initialized = true
 	return target
+
+
+func _start_bgm() -> void:
+	if _bgm_started:
+		return
+	var boot_ : GameBootstrap = boot
+	if boot_ == null or boot_.audio == null or not ResourceLoader.exists(BackgroundMusicPath):
+		return
+	_bgm_previous = boot_.audio.get_bgm(0) if boot_.audio.is_bgm_playing(0) else ""
+	_bgm_started = true
+	if boot_.audio.is_bgm_playing(0) and boot_.audio.get_bgm(0) == BackgroundMusicPath:
+		return
+	boot_.audio.stop_bgm(0)
+	boot_.audio.play_bgm(0, BackgroundMusicPath, true)
+
+
+func _stop_bgm() -> void:
+	if not _bgm_started:
+		return
+	_bgm_started = false
+	var boot_ : GameBootstrap = boot
+	if boot_ == null or boot_.audio == null:
+		return
+	if not (boot_.audio.is_bgm_playing(0) and boot_.audio.get_bgm(0) == BackgroundMusicPath):
+		return
+	if not _bgm_previous.is_empty() and _bgm_previous != BackgroundMusicPath:
+		boot_.audio.play_bgm(0, _bgm_previous, true)
+	else:
+		boot_.audio.stop_bgm(0)
+
+
+## True while the file-select BGM is the active slot-0 track.
+func is_bgm_playing() -> bool:
+	var boot_ : GameBootstrap = boot
+	return _bgm_started and boot_ != null and boot_.audio != null \
+		and boot_.audio.is_bgm_playing(0) and boot_.audio.get_bgm(0) == BackgroundMusicPath
+
+
+func _exit_tree() -> void:
+	_stop_bgm()
+	super._exit_tree()
 
 
 func close() -> void:

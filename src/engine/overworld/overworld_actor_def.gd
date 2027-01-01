@@ -41,6 +41,10 @@ extends Resource
 ## [face:...] command runs.
 @export var default_face : String = ""
 
+## Kristal actor voice name for typing sounds (e.g. "susie" or "ralsei"). Empty uses the
+## engine's default dialogue voice.
+@export var voice : String = ""
+
 
 ## Collision hitbox relative to the feet origin (negative y is above the feet).
 func hitbox_rect_from_feet() -> Rect2:

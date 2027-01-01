@@ -9,6 +9,8 @@ extends SceneTree
 ## speaker metadata and the Susie/Ralsei X-Action dialogue pages.
 
 const TICK : float = 1.0 / 30.0
+const VOICE_SUSIE : String = "res://assets/dr/audio/voice_susie.wav"
+const VOICE_RALSEI : String = "res://assets/dr/audio/voice_ralsei.wav"
 
 var _failures : Array[String] = []
 var _checks : int = 0
@@ -32,6 +34,7 @@ func _run() -> void:
 	_check_parser_and_geometry()
 	await _create_battle()
 	await _check_actor_speaker_face()
+	_check_character_voices()
 	await _check_face_markup_sequence()
 	await _check_face_hide_and_instant()
 	await _check_encounter_speaker_plumbing()
@@ -203,6 +206,8 @@ func _check_actor_speaker_face() -> void:
 		"Susie neutral face texture should be 45x51")
 	_check(et.face_offset() == Vector2(-5.0, 0.0),
 		"Susie actor portrait_offset (-5,0) should come from Kristal actor metadata")
+	_check(et.speaker_voice() == "susie" and _battle._dialog_meta[0].get("actor_id", "") == "susie_dark",
+		"Susie battle speaker metadata should resolve voice susie")
 	_speaker_rect_checks(et, Vector2(-5.0, 0.0), Vector2(45.0, 51.0), "Susie")
 
 	# Explicit speaker metadata (portrait_path / portrait_offset / face) works without actor_id.
@@ -248,18 +253,85 @@ func _check_actor_speaker_face() -> void:
 	var susie_speaker : Dictionary = BattlePartyMember.create("susie_dark", false, _boot).get_speaker_meta("nervous_side")
 	_check(susie_speaker.get("portrait_path", "") == "face/susie"
 		and susie_speaker.get("face", "") == "nervous_side"
-		and susie_speaker.get("portrait_offset", Vector2.ZERO) == Vector2(-5.0, 0.0),
-		"Susie speaker metadata should support expression overrides like nervous_side")
+		and susie_speaker.get("portrait_offset", Vector2.ZERO) == Vector2(-5.0, 0.0)
+		and susie_speaker.get("voice", "") == "susie",
+		"Susie speaker metadata should support expression overrides and voice susie")
 	var ralsei_speaker : Dictionary = BattlePartyMember.create("ralsei_dark", false, _boot).get_speaker_meta("blush_pleased")
 	_check(ralsei_speaker.get("portrait_path", "") == "face/ralsei"
 		and ralsei_speaker.get("face", "") == "blush_pleased"
-		and ralsei_speaker.get("portrait_offset", Vector2.ZERO) == Vector2(-15.0, -10.0),
-		"default Ralsei speaker metadata should use the non-chapter-1 face/ralsei portrait")
+		and ralsei_speaker.get("portrait_offset", Vector2.ZERO) == Vector2(-15.0, -10.0)
+		and ralsei_speaker.get("voice", "") == "ralsei",
+		"default Ralsei speaker metadata should use face/ralsei and voice ralsei")
 	var ralsei_ch1_speaker : Dictionary = BattlePartyMember.create("ralsei_dark_ch1", false, _boot).get_speaker_meta()
-	_check(ralsei_ch1_speaker.get("portrait_path", "") == "face/ralsei_hat",
-		"explicit chapter 1 Ralsei should keep face/ralsei_hat")
+	_check(ralsei_ch1_speaker.get("portrait_path", "") == "face/ralsei_hat"
+		and ralsei_ch1_speaker.get("voice", "") == "ralsei",
+		"explicit chapter 1 Ralsei should keep face/ralsei_hat and voice ralsei")
 	var kris_speaker : Dictionary = BattlePartyMember.create("kris_dark", false, _boot).get_speaker_meta()
 	_check(kris_speaker.is_empty(), "Kris speaker metadata should be empty")
+
+
+# ---------------------------------------------------------------------------------------
+# Character typing voices and instant party-switch silence
+# ---------------------------------------------------------------------------------------
+
+func _check_character_voices() -> void:
+	_boot.audio.stop_all_sfx()
+	_battle.set_dialog("* Susie speaks to you.", false, false, false, {"actor_id": "susie_dark"})
+	var susie_typer : TextTyper = _battle._dialog_typers[0] as TextTyper
+	_check(susie_typer != null and susie_typer.voice_sound == VOICE_SUSIE,
+		"Susie battle dialogue should configure the Susie typing voice")
+	if susie_typer != null:
+		for _i : int in 30:
+			susie_typer.update_immediately()
+	_check(_boot.audio.sfx_count(VOICE_SUSIE) > 0,
+		"Susie battle dialogue typing should play voice_susie.wav")
+	_step_shell(1)
+	_check(_encounter().speaker_voice() == "susie",
+		"battle encounter text metadata should expose speaker voice susie")
+
+	_boot.audio.stop_all_sfx()
+	_battle.set_dialog("* Ralsei speaks to you.", false, false, false, {"actor_id": "ralsei_dark"})
+	var ralsei_typer : TextTyper = _battle._dialog_typers[0] as TextTyper
+	_check(ralsei_typer != null and ralsei_typer.voice_sound == VOICE_RALSEI,
+		"Ralsei battle dialogue should configure the Ralsei typing voice")
+	if ralsei_typer != null:
+		for _i : int in 30:
+			ralsei_typer.update_immediately()
+	_check(_boot.audio.sfx_count(VOICE_RALSEI) > 0,
+		"Ralsei battle dialogue typing should play voice_ralsei.wav")
+	_step_shell(1)
+	_check(_encounter().speaker_voice() == "ralsei",
+		"battle encounter text metadata should expose speaker voice ralsei")
+
+	# Switching party members in ACTIONSELECT uses set_dialog(..., instant=true); it must not
+	# replay the legacy hidden typer's voice blip.
+	_boot.audio.stop_all_sfx()
+	_battle.set_dialog("* Switching selected party member.", false, false, true,
+		{"actor_id": "susie_dark"})
+	var instant_typer : TextTyper = _battle._dialog_typers[0] as TextTyper
+	_check(instant_typer != null, "instant party-switch dialog should create the hidden state typer")
+	if instant_typer != null:
+		for _i : int in 60:
+			instant_typer.update_immediately()
+		_check(instant_typer.is_done, "instant party-switch dialog should reveal immediately")
+	_check(_boot.audio.sfx_count("snd_text_voice_typer") == 0
+		and _boot.audio.sfx_count(VOICE_SUSIE) == 0
+		and _boot.audio.sfx_count(VOICE_RALSEI) == 0,
+		"instant party-switch dialog must not play any typing voice sound")
+
+	# Unvoiced speakers keep the legacy generic battle typer voice.
+	_boot.audio.stop_all_sfx()
+	_battle.set_dialog("* Generic battle voice.", false, false, false, {})
+	var generic_typer : TextTyper = _battle._dialog_typers[0] as TextTyper
+	_check(generic_typer != null and generic_typer.voice_sound.is_empty(),
+		"unvoiced battle dialog should keep the generic typer voice")
+	if generic_typer != null:
+		generic_typer.update_immediately()
+	_check(_boot.audio.sfx_count("snd_text_voice_typer") > 0,
+		"unvoiced battle dialog should play the generic typer blip")
+	_boot.audio.stop_all_sfx()
+	_battle.set_dialog("")
+	_step_shell(1)
 
 
 # ---------------------------------------------------------------------------------------

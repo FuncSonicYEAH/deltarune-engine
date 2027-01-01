@@ -13,6 +13,7 @@ extends SceneTree
 
 const ROOM_A : String = "res://tools/fixtures/m4_room_a.tscn"
 const TEST_SAVE_DIR : String = "dark_storage_verify_saves"
+const PREV_BGM : String = "res://assets/dr/audio/AUDIO_DEFEAT.ogg"
 
 var _boot : GameBootstrap = null
 var _original_save_root : String = ""
@@ -137,11 +138,16 @@ func _check_dark_storage_flow() -> void:
 		return
 	var player : CharPlayer = CharFindHelper.find_player()
 	_boot.party.set_world_mode(OverworldRules.WorldMode.DARK)
+	_boot.audio.stop_all_bgm()
+	_boot.audio.play_bgm(0, PREV_BGM, true)
 	var panel : UiSave = UiSave.open(_boot)
 	panel = await _wait_for_save_main()
 	_check(panel != null, "setup: dark save panel should reach MAIN")
 	if panel == null:
 		return
+	_check(panel.is_bgm_playing() and _boot.audio.get_bgm(0) == UiSave.BackgroundMusicPath
+		and _boot.audio.is_bgm_playing(0),
+		"UiSave MAIN should play the configured save-screen BGM")
 	_check(not panel.is_light_world(), "dark world should use SaveMenu mode")
 	_check(panel.can_open_storage(), "dark save panel should enable Storage with the 24-slot storage")
 	_check(panel.main_button_labels() == ["Save", "Return", "Storage", "Recruits"],
@@ -159,6 +165,8 @@ func _check_dark_storage_flow() -> void:
 	var storage : DarkStorageMenu = await _wait_for_storage()
 	_check(storage != null and storage.is_open, "Confirm on Storage should open DarkStorageMenu")
 	_check(await _wait_for_node_gone("UiSave"), "opening Storage should close the save panel")
+	_check(_boot.audio.get_bgm(0) == PREV_BGM and _boot.audio.is_bgm_playing(0),
+		"closing UiSave should restore the previous overworld BGM")
 	if storage == null:
 		return
 	_check(storage.state() == DarkStorageMenu.State.SELECT and storage.active_list() == 1,
@@ -278,11 +286,14 @@ func _check_light_save_flow() -> void:
 	_check(scene != null, "setup: fixture room should load for the light save flow")
 	if scene == null:
 		return
+	_boot.audio.stop_all_bgm()
 	var panel : UiSave = UiSave.open(_boot)
 	panel = await _wait_for_save_main()
 	_check(panel != null, "setup: light save panel should reach MAIN")
 	if panel == null:
 		return
+	_check(panel.is_bgm_playing() and _boot.audio.get_bgm(0) == UiSave.BackgroundMusicPath,
+		"light-world UiSave should also play the save-screen BGM")
 	_check(panel.is_light_world(), "light world should use LightSaveMenu mode")
 	_check(not panel.can_open_storage(),
 		"light save panel must not open the dark-world Storage menu")
@@ -354,6 +365,8 @@ func _check_light_save_flow() -> void:
 	panel = _save_panel()
 	_check(panel != null and panel.state() == UiSave.StateQuitting and _return_to_title_calls == 1,
 		"Confirm on Yes should enter QUITTING and invoke Return to Title once")
+	_check(not panel.is_bgm_playing() and not _boot.audio.is_bgm_playing(0),
+		"Return to Title should stop the save-screen BGM before quitting")
 	_check(_storage_panel() == null, "light world must never open DarkStorageMenu")
 	if panel != null:
 		panel.close()
@@ -369,6 +382,8 @@ func _check_light_save_flow() -> void:
 		await _ui_tap(UtInput.Confirm)
 		_check(await _wait_for_node_gone("UiSave"),
 			"Confirm on light Return should close the save panel")
+	_check(not _boot.audio.is_bgm_playing(0),
+		"closing UiSave with no previous BGM should stop the save-screen BGM")
 	_clear_inputs()
 
 
@@ -398,6 +413,8 @@ func _cleanup() -> void:
 				child.queue_free()
 	await _ticks(3)
 	if _boot != null:
+		if _boot.audio != null:
+			_boot.audio.stop_all_sounds()
 		_boot.party.reset()
 		_boot.dark_inventory.reset()
 		if _boot.save != null:

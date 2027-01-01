@@ -773,6 +773,13 @@ func _check_speech_bubbles_on_enemy_and_party() -> void:
 	var susie_bubble : DrBattleSpeechBubble = _battle.spawn_party_speech_bubble(1, "Hey!", {})
 	_check(susie_bubble != null and _battle.party_members[1].bubble == susie_bubble,
 		"Battle.spawn_party_speech_bubble should attach the bubble to that member")
+	_check(susie_bubble != null and susie_bubble._text_typer != null
+		and susie_bubble._text_typer.voice == 0
+		and susie_bubble._text_typer.voice_sound == "res://assets/dr/audio/voice_susie.wav",
+		"Susie battle speech bubbles should use the Susie typing voice")
+	_check(party_bubble != null and party_bubble._text_typer != null
+		and party_bubble._text_typer.voice == -1,
+		"Kris battle speech bubbles should remain voiceless")
 	if susie_bubble != null:
 		susie_bubble.finish()
 	_battle.clear_speech_bubbles()

@@ -200,6 +200,13 @@ func text_position() -> Vector2:
 	return text_position_for(_isTop, _worldLight, face_visible())
 
 
+## Voice sound path currently configured on the active dialog typer ("" = legacy default).
+func voice_sound_path() -> String:
+	if _typer != null and is_instance_valid(_typer):
+		return _typer.voice_sound
+	return ""
+
+
 ## Reference Dialog_Start: create the box when none exists and the player is not in battle.
 static func open(boot : GameBootstrap = null) -> UiDialog:
 	if boot == null:
@@ -317,6 +324,9 @@ func _spawn_typer(text : String, meta : Dictionary = {}) -> void:
 	var typer : TextTyper = TextTyper.new()
 	typer.name = "DialogText"
 	typer.position = text_position()
+	var voice_path : String = OverworldActors.voice_sound_for_meta(meta)
+	if not voice_path.is_empty():
+		typer.voice_sound = voice_path
 	typer.text_value = UiStyle.DrDialogPrefix + text + "{pause}{end}"
 	typer.choice_confirmed.connect(_on_typer_choice_confirmed)
 	typer.dr_command.connect(_on_typer_dr_command)

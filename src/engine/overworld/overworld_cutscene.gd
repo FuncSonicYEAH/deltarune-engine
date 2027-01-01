@@ -376,7 +376,7 @@ func _build_say_meta(options : Dictionary) -> Dictionary:
 		if speaker_actor != null and speaker_actor.is_valid():
 			meta = speaker_actor.get_speaker_meta(String(options.get("face", "")))
 
-	for key : String in ["actor_id", "portrait_path", "portrait_offset", "face"]:
+	for key : String in ["actor_id", "portrait_path", "portrait_offset", "face", "voice"]:
 		if options.has(key):
 			meta[key] = options[key]
 	if options.has("top"):

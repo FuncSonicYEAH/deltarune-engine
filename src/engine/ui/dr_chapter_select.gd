@@ -4,12 +4,16 @@ extends UiScreen
 ## (ChapterSelect.lua): full-screen scrolling chapter list with chapter icons/names, save-slot
 ## stars, Play / Do Not inline confirmation, Quit / Options row, intro fade/scroll and cursor.
 ## Chapter definitions are data-driven through the `chapters` dictionary below (key = chapter
-## number/id, value = {name, image, scene, optional unlocked/saves}). This template ships with only
-## Chapter 1 ("Test Chapter"); missing rows become empty placeholders up to seven rows.
+## number/id, value = {name, image, scene, optional unlocked/saves/enter_sound}). This template
+## ships with only Chapter 1 ("Test Chapter"); missing rows become empty placeholders up to seven
+## rows. `enter_sound` names the AudioService sound (or res:// path) played when entering the
+## chapter; absent/empty uses DEFAULT_ENTER_SOUND, and "none" disables the sound.
 
 enum State { SELECT, CHAPTER }
 
 const DefaultChapterScene : String = "res://src/game/rooms/room_menu.tscn"
+## Default transition sound played when a chapter has no custom `enter_sound`.
+const DEFAULT_ENTER_SOUND : String = "ui_spooky_action"
 const CHAPTER_ROW_COUNT : int = 7
 const DEFAULT_CHAPTER_ICON_PATH : String = "res://assets/dr/sprites/chapters/ch1.png"
 const DEFAULT_CHAPTER_ICON : Texture2D = preload(DEFAULT_CHAPTER_ICON_PATH)
@@ -22,6 +26,7 @@ const DEFAULT_CHAPTERS : Dictionary = {
 		"image": DEFAULT_CHAPTER_ICON,
 		"scene": DefaultChapterScene,
 		"saves": true,
+		"enter_sound": DEFAULT_ENTER_SOUND,
 	},
 }
 
@@ -70,7 +75,8 @@ var skip_input_frames : int = 0
 var interactable_while_fading : bool = true
 ## Dictionary keyed by chapter number/id. Each value is a chapter definition dictionary with
 ## `name`, `image` (`Texture2D` chapter icon) and `scene` (target room), plus optional
-## `unlocked` and `saves` flags. Customize through ChapterSelectRoom's exported `chapters`.
+## `unlocked`, `saves` and `enter_sound` (AudioService sound name/path, "none" for silent).
+## Customize through ChapterSelectRoom's exported `chapters`.
 var chapters : Dictionary = {}
 
 var _closed : bool = false
@@ -116,6 +122,28 @@ static func open(boot_ : GameBootstrap = null,
 	return panel
 
 
+## Reads a chapter's custom enter sound from its definition (supports common aliases).
+## Returns "" when omitted/empty, "none" when muted, otherwise the sound name/path.
+static func chapter_enter_sound(definition : Dictionary) -> String:
+	if definition == null:
+		return ""
+	for key : String in ["enter_sound", "enter_sfx", "sound", "sfx", "enterSound"]:
+		if definition.has(key):
+			var value : Variant = definition[key]
+			if value == null:
+				return ""
+			if value is bool:
+				return "" if bool(value) else "none"
+			return str(value).strip_edges()
+	return ""
+
+
+## Resolves a chapter definition's enter sound, defaulting to [constant DEFAULT_ENTER_SOUND].
+static func resolved_chapter_enter_sound(definition : Dictionary) -> String:
+	var sound : String = chapter_enter_sound(definition)
+	return DEFAULT_ENTER_SOUND if sound.is_empty() else sound
+
+
 ## Deep-copies chapter definitions and falls back to the built-in default chapter when empty.
 static func normalize_chapters(definitions : Dictionary) -> Dictionary:
 	var result : Dictionary = {}
@@ -158,6 +186,14 @@ func chapter_rows() -> Array[Dictionary]:
 	return _rows.duplicate(true)
 
 
+## Enter sound configured for the currently selected chapter (resolved default when omitted).
+func selected_chapter_enter_sound() -> String:
+	if selected_y < 1 or selected_y > _rows.size():
+		return DEFAULT_ENTER_SOUND
+	var sound : String = String((_rows[selected_y - 1] as Dictionary).get("enter_sound", "")).strip_edges()
+	return DEFAULT_ENTER_SOUND if sound.is_empty() else sound
+
+
 func _rebuild_rows() -> void:
 	_rows.clear()
 	var keys : Array = chapters.keys()
@@ -183,6 +219,7 @@ func _rebuild_rows() -> void:
 			"scene": entry_scene,
 			"unlocked": bool(definition.get("unlocked", true)) and not placeholder,
 			"saves": bool(definition.get("saves", false)),
+			"enter_sound": chapter_enter_sound(definition),
 			"placeholder": placeholder,
 		})
 	var total_rows : int = maxi(CHAPTER_ROW_COUNT, _rows.size())
@@ -196,6 +233,7 @@ func _rebuild_rows() -> void:
 			"scene": "",
 			"unlocked": false,
 			"saves": false,
+			"enter_sound": "",
 			"placeholder": true,
 		})
 

@@ -14,6 +14,7 @@ const ROOM_FIXTURE : String = "res://tools/fixtures/m4_room_a.tscn"
 const CHAPTER_ICON_CH1 : Texture2D = preload("res://assets/dr/sprites/chapters/ch1.png")
 const CHAPTER_ICON_CH2 : Texture2D = preload("res://assets/dr/sprites/chapters/ch2.png")
 const TEST_SAVE_DIR : String = "chapter_select_verify_saves"
+const CHAPTER_ENTER_SOUND : String = "res://assets/dr/audio/alert.wav"
 
 var _boot : GameBootstrap = null
 var _original_save_root : String = ""
@@ -141,6 +142,14 @@ func _check_static_contract() -> void:
 		"boot, F2 restart and file-select Back should use the chapter-select room")
 	_check(ResourceLoader.exists("res://assets/dr/audio/ui_spooky_action.wav"),
 		"chapter transition default sound ui_spooky_action.wav should be imported")
+	_check(ResourceLoader.exists(ChapterSelectRoom.BackgroundMusicPath)
+		and ChapterSelectRoom.BackgroundMusicPath == "res://assets/dr/audio/mod_menu.ogg",
+		"chapter select BGM mod_menu.ogg should be imported and configured")
+	_check(DrChapterSelect.DEFAULT_ENTER_SOUND == "ui_spooky_action"
+		and DrChapterSelect.resolved_chapter_enter_sound({}) == "ui_spooky_action"
+		and DrChapterSelect.chapter_enter_sound({"enter_sound": "none"}) == "none"
+		and DrChapterSelect.chapter_enter_sound({"sound": "snd_menu_confirm"}) == "snd_menu_confirm",
+		"chapter enter sound helper should default to ui_spooky_action, support aliases and allow none")
 	_check(_approx(DrChapterTransition.CLOCK_SPEED, 0.7)
 		and _approx(DrChapterTransition.SCREEN_WIDTH, 640.0)
 		and _approx(DrChapterTransition.SCREEN_HEIGHT, 480.0)
@@ -194,6 +203,7 @@ func _check_static_contract() -> void:
 		and (default_image as Texture2D).resource_path == "res://assets/dr/sprites/chapters/ch1.png"
 		and String(chapter_one.get("scene", "")) == ROOM_MENU
 		and bool(chapter_one.get("saves", false))
+		and String(chapter_one.get("enter_sound", "")) == DrChapterSelect.DEFAULT_ENTER_SOUND
 		and DrChapterSelect.CHAPTER_ROW_COUNT == 7
 		and DrChapterSelect.DefaultChapterScene == ROOM_MENU,
 		"default chapter dictionary should combine Test Chapter, Texture2D ch1 icon and room_menu scene")
@@ -233,6 +243,9 @@ func _check_room_intro_and_navigation() -> void:
 		"room_chapter_select should load ChapterSelectRoom")
 	if room == null:
 		return
+	_check(room.is_bgm_playing() and _boot.audio.get_bgm(0) == ChapterSelectRoom.BackgroundMusicPath
+		and _boot.audio.is_bgm_playing(0),
+		"chapter-select room should start the looping menu BGM")
 	await _ticks(1)
 	var panel : DrChapterSelect = room.chapter_select
 	_wire_panel(panel)
@@ -438,26 +451,36 @@ func _check_chapter_play_transition() -> void:
 		and panel._resolved_chapter_scene(updated_rows[1]) == ROOM_FIXTURE,
 		"set_chapter_definition should update one chapter definition and target room")
 	room.set_chapters({
-		"1": {"name": "Test Chapter", "image": CHAPTER_ICON_CH1, "scene": ROOM_FIXTURE, "saves": true},
+		"1": {"name": "Test Chapter", "image": CHAPTER_ICON_CH1, "scene": ROOM_FIXTURE,
+			"saves": true, "enter_sound": CHAPTER_ENTER_SOUND},
 		"2": {"name": "Second Chapter", "image": CHAPTER_ICON_CH2, "scene": ROOM_MENU},
 	})
 	_check(String(panel.chapter_rows()[0].get("scene", "")) == ROOM_FIXTURE
-		and String(panel.chapter_rows()[1].get("scene", "")) == ROOM_MENU,
-		"setup: Chapter 1 should point at the custom fixture room before Play")
+		and String(panel.chapter_rows()[1].get("scene", "")) == ROOM_MENU
+		and String(panel.chapter_rows()[0].get("enter_sound", "")) == CHAPTER_ENTER_SOUND
+		and String(panel.chapter_rows()[1].get("enter_sound", "")) == "",
+		"setup: Chapter 1 should point at the custom fixture room with its custom enter sound")
 	panel.state = DrChapterSelect.State.SELECT
 	panel.selected_y = 1
 	panel.selected_x = 1
 	_chapter_selections.clear()
+	_boot.audio.stop_all_sfx()
 	await _ui_tap(UtInput.Confirm)
 	_check(panel.state == DrChapterSelect.State.CHAPTER,
 		"Confirm on Test Chapter should open Play / Do Not")
+	_check(panel.selected_chapter_enter_sound() == CHAPTER_ENTER_SOUND,
+		"selected_chapter_enter_sound should read the current chapter's enter_sound")
 	await _ui_tap(UtInput.Confirm)
+	_check(_boot.audio.sfx_count(CHAPTER_ENTER_SOUND) > 0,
+		"entering a chapter with custom enter_sound should play it through AudioService")
 	_check(_chapter_selections == [ROOM_FIXTURE]
 		and (not is_instance_valid(panel) or not panel.input_enabled),
 		"Confirm on Play should emit the customized chapter scene and lock input")
 	_check(room.is_fading() and room.chapter_transition != null
 		and room.chapter_transition is DrChapterTransition,
 		"Confirm on Play should start Obscura's ChapterTransitionEffect")
+	_check(not room.is_bgm_playing() and not _boot.audio.is_bgm_playing(0),
+		"leaving chapter select for a chapter should stop the chapter-select BGM")
 	var effect : DrChapterTransition = room.chapter_transition
 	_check(effect != null and effect.get_parent() == _boot.world.ui_layer
 		and effect.z_index == 3000 and effect.clock >= 0.0 and effect.clock < 0.1,
@@ -520,6 +543,7 @@ func _check_quit_transition() -> void:
 	_check(room != null, "setup: chapter-select room should reload for Quit")
 	if room == null:
 		return
+	_check(room.is_bgm_playing(), "reloading chapter select should restart its BGM")
 	await _ticks(1)
 	var panel : DrChapterSelect = room.chapter_select
 	_wire_panel(panel)
@@ -546,6 +570,8 @@ func _check_quit_transition() -> void:
 			break
 	_check(_quit_calls == 1,
 		"Quit should call the game exit action after the fade completes")
+	_check(not room.is_bgm_playing() and not _boot.audio.is_bgm_playing(0),
+		"Quit should stop the chapter-select BGM before exiting")
 	_check(current_scene == room and room.is_inside_tree(),
 		"Quit should not return to room_menu or switch scenes before exiting")
 	_check(_boot.world.ui_layer.get_node_or_null("DrChapterSelect") == null,

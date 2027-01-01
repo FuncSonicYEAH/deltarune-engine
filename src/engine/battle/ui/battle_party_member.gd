@@ -168,17 +168,22 @@ func get_speaker_meta(face_override : String = "") -> Dictionary:
 				actor_def = OverworldActors.get_def(OverworldActors.RALSEI_DARK)
 			"noelle":
 				actor_def = OverworldActors.get_def(OverworldActors.NOELLE_LIGHT)
-	if actor_def == null or actor_def.portrait_path.is_empty():
+	if actor_def == null:
 		return {}
-	var face : String = face_override.strip_edges()
-	if face.is_empty():
-		face = actor_def.default_face
-	return {
-		"actor_id": actor_id,
-		"portrait_path": actor_def.portrait_path,
-		"portrait_offset": actor_def.portrait_offset,
-		"face": face,
-	}
+	var has_portrait : bool = not actor_def.portrait_path.is_empty()
+	if not has_portrait and actor_def.voice.is_empty():
+		return {}
+	var meta : Dictionary = {"actor_id": actor_id}
+	if has_portrait:
+		var face : String = face_override.strip_edges()
+		if face.is_empty():
+			face = actor_def.default_face
+		meta["portrait_path"] = actor_def.portrait_path
+		meta["portrait_offset"] = actor_def.portrait_offset
+		meta["face"] = face
+	if not actor_def.voice.is_empty():
+		meta["voice"] = actor_def.voice
+	return meta
 
 
 ## Kris mirrors PlayerService's HP and equipment/battle bonuses while keeping the Deltarune

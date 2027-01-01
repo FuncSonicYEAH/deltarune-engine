@@ -8,6 +8,8 @@ extends SceneTree
 ## markup (including light/dark anchors, expression swaps, offsets and face removal).
 
 const ROOM_SIZE : Vector2 = Vector2(1000.0, 600.0)
+const VOICE_SUSIE : String = "res://assets/dr/audio/voice_susie.wav"
+const VOICE_RALSEI : String = "res://assets/dr/audio/voice_ralsei.wav"
 
 var _boot : GameBootstrap = null
 var _room : OverworldRoom = null
@@ -166,24 +168,37 @@ func _check_assets_and_defs() -> void:
 	_check(DrFaceLibrary.texture("face/ralsei_hat", "") == null, "empty expression should resolve to null")
 
 	var kris_dark : OverworldActorDef = OverworldActors.get_def(OverworldActors.KRIS_DARK)
-	_check(kris_dark != null and kris_dark.portrait_path.is_empty() and kris_dark.default_face.is_empty(),
-		"Kris should have no dialogue portrait")
+	_check(kris_dark != null and kris_dark.portrait_path.is_empty() and kris_dark.default_face.is_empty()
+		and kris_dark.voice.is_empty(),
+		"Kris should have no dialogue portrait or character voice")
 	var susie_dark : OverworldActorDef = OverworldActors.get_def(OverworldActors.SUSIE_DARK)
 	_check(susie_dark != null and susie_dark.portrait_path == "face/susie"
-		and susie_dark.portrait_offset == Vector2(-5.0, 0.0) and susie_dark.default_face == "neutral",
-		"Susie dark portrait metadata should come from Kristal susie.lua")
+		and susie_dark.portrait_offset == Vector2(-5.0, 0.0) and susie_dark.default_face == "neutral"
+		and susie_dark.voice == "susie",
+		"Susie dark portrait metadata and voice should come from Kristal susie.lua")
 	var ralsei_default : OverworldActorDef = OverworldActors.get_def(OverworldActors.RALSEI_DARK)
 	_check(ralsei_default != null and ralsei_default.portrait_path == "face/ralsei"
 		and ralsei_default.portrait_offset == Vector2(-15.0, -10.0)
-		and ralsei_default.default_face == "neutral",
-		"default non-chapter-1 Ralsei portrait metadata should be face/ralsei (-15,-10) neutral")
+		and ralsei_default.default_face == "neutral" and ralsei_default.voice == "ralsei",
+		"default non-chapter-1 Ralsei portrait metadata should be face/ralsei (-15,-10) neutral with voice ralsei")
+	_check(ResourceLoader.exists(VOICE_SUSIE) and ResourceLoader.exists(VOICE_RALSEI)
+		and OverworldActors.voice_sound_for_actor(OverworldActors.SUSIE_DARK) == VOICE_SUSIE
+		and OverworldActors.voice_sound_for_actor(OverworldActors.SUSIE_LIGHT) == VOICE_SUSIE
+		and OverworldActors.voice_sound_for_actor(OverworldActors.RALSEI_DARK) == VOICE_RALSEI
+		and OverworldActors.voice_sound_for_actor(OverworldActors.RALSEI_DARK_CH1) == VOICE_RALSEI
+		and OverworldActors.voice_sound_for_actor(OverworldActors.KRIS_DARK).is_empty()
+		and OverworldActors.voice_sound_path("susie") == VOICE_SUSIE
+		and OverworldActors.voice_sound_path("ralsei") == VOICE_RALSEI
+		and OverworldActors.voice_sound_for_meta({"voice": "none", "actor_id": "susie_dark"}).is_empty(),
+		"Susie/Ralsei typing voice assets should resolve through actor metadata and honor voice none")
 	_check(DrFaceLibrary.has_texture("face/ralsei", "neutral")
 		and DrFaceLibrary.has_texture("face/ralsei", "blush_pleased"),
 		"default Ralsei's imported face set should provide neutral and cutscene expressions")
 	var ralsei : OverworldActorDef = OverworldActors.get_def(OverworldActors.RALSEI_DARK_CH1)
 	_check(ralsei != null and ralsei.portrait_path == "face/ralsei_hat"
-		and ralsei.portrait_offset == Vector2(-15.0, -10.0) and ralsei.default_face == "neutral",
-		"Ralsei chapter 1 portrait metadata should come from Kristal ralsei.lua")
+		and ralsei.portrait_offset == Vector2(-15.0, -10.0) and ralsei.default_face == "neutral"
+		and ralsei.voice == "ralsei",
+		"Ralsei chapter 1 portrait metadata and voice should come from Kristal ralsei.lua")
 	var noelle_light : OverworldActorDef = OverworldActors.get_def(OverworldActors.NOELLE_LIGHT)
 	_check(noelle_light != null and noelle_light.portrait_path == "face/noelle"
 		and noelle_light.portrait_offset == Vector2(-19.0, -20.0)
@@ -194,8 +209,8 @@ func _check_assets_and_defs() -> void:
 	_check(susie_light != null and susie_light.id == OverworldActors.SUSIE_LIGHT
 		and susie_light.portrait_path == "face/susie"
 		and susie_light.portrait_offset == Vector2(-5.0, 0.0)
-		and susie_light.default_face == "neutral",
-		"Light-world Susie should keep the face/susie portrait and (-5,0) offset")
+		and susie_light.default_face == "neutral" and susie_light.voice == "susie",
+		"Light-world Susie should keep the face/susie portrait, (-5,0) offset and susie voice")
 	_check(OverworldActors.get_def_for_world(OverworldActors.KRIS_DARK,
 		OverworldRules.WorldMode.LIGHT).portrait_path.is_empty(),
 		"Light-world Kris should have no portrait")
@@ -306,8 +321,9 @@ func _check_ralsei_default_face() -> void:
 	var meta : Dictionary = _npc.get_speaker_meta()
 	_check(meta.get("portrait_path", "") == "face/ralsei_hat"
 		and meta.get("face", "") == "neutral"
-		and meta.get("portrait_offset", Vector2.ZERO) == Vector2(-15.0, -10.0),
-		"NpcEvent speaker metadata should carry the actor portrait path/offset/default face")
+		and meta.get("portrait_offset", Vector2.ZERO) == Vector2(-15.0, -10.0)
+		and meta.get("voice", "") == "ralsei",
+		"NpcEvent speaker metadata should carry the actor portrait path/offset/default face and voice")
 
 	var dialog : UiDialog = await _interact_npc("* Hello there.")
 	_check(dialog != null, "NPC interaction should open the dialog box")
@@ -344,6 +360,8 @@ func _check_ralsei_default_face() -> void:
 	_check(dialog.current_text().begins_with(UiStyle.DrDialogPrefix)
 		and dialog.current_text().contains("* Hello there."),
 		"face-enabled dialog should keep the DR prefix and message")
+	_check(dialog.voice_sound_path() == VOICE_RALSEI and typer != null and typer.voice == 0,
+		"Ralsei dialogue should play the Ralsei typing voice")
 	await _close_active_dialog()
 	_check(UiDialog.active == null, "dialog should close after freeing the typer")
 
@@ -471,6 +489,8 @@ func _check_light_world_susie_face() -> void:
 		_check(dialog.face_rect().end.x <= dialog.text_position().x
 			and dialog.text_position().is_equal_approx(UiDialog.BottomTextPosition + Vector2(116.0, 0.0)),
 			"Susie face/text layout should use the 116 px column in LIGHT world")
+		_check(dialog.voice_sound_path() == VOICE_SUSIE,
+			"LIGHT world Susie dialogue should play the Susie typing voice")
 		await _close_active_dialog()
 
 	_boot.party.set_world_mode(OverworldRules.WorldMode.DARK)
@@ -493,6 +513,8 @@ func _check_no_portrait_actor_and_plain_page() -> void:
 		_check(dialog.face_source_portrait_path().is_empty(), "no-portrait page should have no source portrait")
 		_check(dialog._typer.position.is_equal_approx(UiDialog.BottomTextPosition),
 			"no-face dialog text should stay at the unshifted position")
+		_check(dialog.voice_sound_path().is_empty(),
+			"Kris dialogue should keep the generic/default voice without an actor voice override")
 		await _close_active_dialog()
 
 	# Two queued pages: the first has a speaker portrait, the second is plain -> face resets.
@@ -501,6 +523,7 @@ func _check_no_portrait_actor_and_plain_page() -> void:
 		"portrait_path": "face/susie",
 		"portrait_offset": Vector2(-5.0, 0.0),
 		"face": "neutral",
+		"voice": "susie",
 	}
 	_boot.dialog.add("* Face page.", speaker_meta)
 	_boot.dialog.add("* Plain page.")
@@ -508,8 +531,9 @@ func _check_no_portrait_actor_and_plain_page() -> void:
 	dialog = await _wait_for_dialog_typer()
 	_check(dialog != null, "multi-page dialog should open its first page")
 	if dialog != null:
-		_check(dialog.face_visible() and dialog.face_path() == "face/susie",
-			"first queued page should show its speaker portrait")
+		_check(dialog.face_visible() and dialog.face_path() == "face/susie"
+			and dialog.voice_sound_path() == VOICE_SUSIE,
+			"first queued page should show its speaker portrait and Susie voice")
 		var first_typer : TextTyper = dialog._typer
 		first_typer.queue_free()
 		var second_ready : bool = false
@@ -525,6 +549,8 @@ func _check_no_portrait_actor_and_plain_page() -> void:
 				"second plain page should clear the previous page's portrait")
 			_check(dialog.face_source_portrait_path().is_empty(),
 				"plain page should reset the portrait source path")
+			_check(dialog.voice_sound_path().is_empty(),
+				"plain page should reset the previous page's speaker voice")
 			_check(dialog._typer.position.is_equal_approx(UiDialog.BottomTextPosition),
 				"plain page text should return to the base position")
 	await _close_active_dialog()

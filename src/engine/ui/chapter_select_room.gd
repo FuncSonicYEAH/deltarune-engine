@@ -6,11 +6,14 @@ extends MapRoom
 ## out then quits the game from Quit.
 
 const RoomNameText : String = "room_chapter_select"
+## Background music loop for the chapter-select screen.
+const BackgroundMusicPath : String = "res://assets/dr/audio/mod_menu.ogg"
+## Default chapter entry sound (overridden by a chapter's `enter_sound` value).
+const DefaultChapterTransitionSound : String = DrChapterSelect.DEFAULT_ENTER_SOUND
 ## Kristal Fader fadeOut speed = 0.5 s for Quit (our alpha rate is 1 / seconds).
 const QuitFadeSpeed : float = 2.0
 ## Obscura ChapterTransitionEffect fades out with {speed = 1} = 1 s after the shrink effect.
 const ChapterFadeSpeed : float = 1.0
-const DefaultChapterTransitionSound : String = "ui_spooky_action"
 const ChapterTransitionSoundVolume : float = 0.74
 
 ## Chapter definitions keyed by chapter number/id (e.g. "1"). Each value dictionary holds:
@@ -25,6 +28,7 @@ const ChapterTransitionSoundVolume : float = 0.74
 		"image": preload("res://assets/dr/sprites/chapters/ch1.png"),
 		"scene": DrChapterSelect.DefaultChapterScene,
 		"saves": true,
+		"enter_sound": DrChapterSelect.DEFAULT_ENTER_SOUND,
 	},
 }
 
@@ -45,6 +49,8 @@ var _fade_speed : float = QuitFadeSpeed
 var _after_fade : Callable = Callable()
 var _transitioning : bool = false
 var _pending_chapter_scene : String = ""
+var _pending_chapter_enter_sound : String = ""
+var _bgm_started : bool = false
 
 
 func _ready() -> void:
@@ -58,8 +64,10 @@ func _ready() -> void:
 		boot.save.set_current_room_name(RoomNameText)
 	if boot.world != null:
 		boot.world.attach_room(self, null)
+	_pending_chapter_enter_sound = ""
 	_create_fade_overlay(boot)
 	open_chapter_select()
+	_start_bgm()
 
 
 func _exit_tree() -> void:
@@ -78,6 +86,7 @@ func _exit_tree() -> void:
 	if _fade_rect != null and is_instance_valid(_fade_rect):
 		_fade_rect.queue_free()
 	_fade_rect = null
+	_stop_bgm()
 
 
 func _create_fade_overlay(boot : GameBootstrap) -> void:
@@ -184,6 +193,7 @@ func _on_quit_requested() -> void:
 		chapter_select.input_enabled = false
 	_fade_out_then(func() -> void:
 		_close_chapter_select()
+		_stop_bgm()
 		_quit_game()
 	)
 
@@ -217,6 +227,7 @@ func _on_chapter_selected(scene_path : String) -> void:
 	if _transitioning or target_scene.is_empty():
 		return
 	if chapter_select != null and is_instance_valid(chapter_select):
+		_pending_chapter_enter_sound = chapter_select.selected_chapter_enter_sound()
 		chapter_select.input_enabled = false
 	_transitioning = true
 	_pending_chapter_scene = target_scene
@@ -246,6 +257,7 @@ func _capture_chapter_snapshot() -> Texture2D:
 
 func _begin_chapter_transition(snapshot : Texture2D) -> void:
 	_close_chapter_select()
+	_stop_bgm()
 	_play_chapter_transition_sound()
 	var effect : DrChapterTransition = DrChapterTransition.new()
 	effect.texture = snapshot
@@ -263,9 +275,59 @@ func _play_chapter_transition_sound() -> void:
 	var boot : GameBootstrap = GameBootstrap.instance
 	if boot == null or boot.audio == null:
 		return
-	var path : String = DrBattleAssets.sound_path(DefaultChapterTransitionSound)
-	if not path.is_empty():
-		boot.audio.play_sound(path, linear_to_db(ChapterTransitionSoundVolume))
+	var sound_name : String = _pending_chapter_enter_sound.strip_edges()
+	if sound_name.is_empty():
+		sound_name = DefaultChapterTransitionSound
+	if sound_name.to_lower() == "none" or sound_name.to_lower() == "silent":
+		return
+	var sound_path : String = _resolve_enter_sound(sound_name)
+	if sound_path.is_empty() and sound_name != DefaultChapterTransitionSound:
+		sound_path = _resolve_enter_sound(DefaultChapterTransitionSound)
+	if not sound_path.is_empty():
+		# AudioService plays both logical names (assets/audio) and res:// paths.
+		boot.audio.play_sound(sound_path, linear_to_db(ChapterTransitionSoundVolume))
+
+
+func _resolve_enter_sound(sound_name : String) -> String:
+	var value : String = sound_name.strip_edges()
+	if value.is_empty():
+		return ""
+	if value.begins_with("res://"):
+		return value if ResourceLoader.exists(value) else ""
+	var boot : GameBootstrap = GameBootstrap.instance
+	if boot != null and boot.audio != null and boot.audio.has_sound(value):
+		return value
+	return DrBattleAssets.sound_path(value)
+
+
+func _start_bgm() -> void:
+	var boot : GameBootstrap = GameBootstrap.instance
+	if boot == null or boot.audio == null or not ResourceLoader.exists(BackgroundMusicPath):
+		return
+	if boot.audio.is_bgm_playing(0) and boot.audio.get_bgm(0) == BackgroundMusicPath:
+		_bgm_started = true
+		return
+	boot.audio.stop_bgm(0)
+	boot.audio.play_bgm(0, BackgroundMusicPath, true)
+	_bgm_started = true
+
+
+func _stop_bgm() -> void:
+	if not _bgm_started:
+		return
+	_bgm_started = false
+	var boot : GameBootstrap = GameBootstrap.instance
+	if boot == null or boot.audio == null:
+		return
+	if boot.audio.is_bgm_playing(0) and boot.audio.get_bgm(0) == BackgroundMusicPath:
+		boot.audio.stop_bgm(0)
+
+
+## True while the chapter-select BGM is the active slot-0 track.
+func is_bgm_playing() -> bool:
+	var boot : GameBootstrap = GameBootstrap.instance
+	return _bgm_started and boot != null and boot.audio != null \
+		and boot.audio.is_bgm_playing(0) and boot.audio.get_bgm(0) == BackgroundMusicPath
 
 
 func _on_chapter_transition_finished() -> void:

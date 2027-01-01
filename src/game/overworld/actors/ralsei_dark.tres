@@ -14,3 +14,4 @@ hitbox_size = Vector2(19, 14)
 portrait_path = "face/ralsei"
 portrait_offset = Vector2(-15, -10)
 default_face = "neutral"
+voice = "ralsei"

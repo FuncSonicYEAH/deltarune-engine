@@ -42,6 +42,77 @@ const _FRISK_LIGHT_DEF : OverworldActorDef = preload("res://src/game/overworld/a
 const _DUMMY_DEF : OverworldActorDef = preload("res://src/game/overworld/actors/dummy.tres")
 
 
+## Kristal voice files under assets/dr/audio (typed dialogue blips).
+const VOICE_AUDIO_ROOT : String = "res://assets/dr/audio/"
+const VOICE_SOUND_FILES : Dictionary = {
+	"susie": "voice_susie.wav",
+	"ralsei": "voice_ralsei.wav",
+	"default": "voice_default.wav",
+}
+
+## Returns the Kristal voice name for [param actor_id] (e.g. "susie"/"ralsei"), or "".
+static func voice_for_actor(actor_id : Variant) -> String:
+	var text : String = String(actor_id).strip_edges()
+	if text.is_empty():
+		return ""
+	var actor_def : OverworldActorDef = get_def(StringName(text))
+	if actor_def != null and not actor_def.voice.is_empty():
+		return actor_def.voice
+	# Tolerate bare base ids ("susie") or unknown variants ("susie_dark_alt").
+	var lower : String = text.to_lower()
+	for known : String in ["susie", "ralsei"]:
+		if lower == known or lower.begins_with(known + "_"):
+			return known
+	return ""
+
+
+## Resolves a voice name or audio path to an imported voice file, or "" when missing.
+static func voice_sound_path(voice_name : String) -> String:
+	var value : String = voice_name.strip_edges()
+	if value.is_empty():
+		return ""
+	if value.begins_with("res://"):
+		return value if ResourceLoader.exists(value) else ""
+	var lower : String = value.to_lower()
+	if lower == "none" or lower == "silent":
+		return ""
+	if VOICE_SOUND_FILES.has(lower):
+		var mapped : String = VOICE_AUDIO_ROOT + String(VOICE_SOUND_FILES[lower])
+		return mapped if ResourceLoader.exists(mapped) else ""
+	var file_name : String = lower
+	if file_name.get_extension().is_empty():
+		if not file_name.begins_with("voice_") and not file_name.begins_with("snd_"):
+			file_name = "voice_" + file_name
+		file_name += ".wav"
+	for candidate : String in [VOICE_AUDIO_ROOT + file_name, "res://assets/audio/" + file_name]:
+		if ResourceLoader.exists(candidate):
+			return candidate
+	return ""
+
+
+## Resolves the typing voice sound path for [param actor_id], or "" for silent/default.
+static func voice_sound_for_actor(actor_id : Variant) -> String:
+	return voice_sound_path(voice_for_actor(actor_id))
+
+
+## Resolves the typing voice sound path from dialogue speaker metadata.
+static func voice_sound_for_meta(meta : Dictionary) -> String:
+	if meta == null:
+		return ""
+	var voice_value : Variant = meta.get("voice", null)
+	if voice_value != null:
+		var voice_text : String = String(voice_value).strip_edges()
+		var lower : String = voice_text.to_lower()
+		if lower == "none" or lower == "silent":
+			return ""
+		if not voice_text.is_empty():
+			return voice_sound_path(voice_text)
+	var actor_value : Variant = meta.get("actor_id", meta.get("actor", null))
+	if actor_value != null:
+		return voice_sound_for_actor(actor_value)
+	return ""
+
+
 ## Returns the actor definition for [param actor_id], or null when the id is unknown.
 static func get_def(actor_id: StringName) -> OverworldActorDef:
 	match actor_id:
