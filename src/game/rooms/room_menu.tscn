@@ -4,5 +4,5 @@
 
 [node name="RoomMenu" type="Node2D" unique_id=975237303]
 script = ExtResource("1_menu_room")
-new_game_scene_path = "res://src/game/rooms/room_area_0.tscn"
+new_game_scene_path = "uid://bv40kmdwubmm0"
 room_name = "room_menu"
