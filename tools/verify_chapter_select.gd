@@ -143,8 +143,8 @@ func _check_static_contract() -> void:
 	_check(ResourceLoader.exists("res://assets/dr/audio/ui_spooky_action.wav"),
 		"chapter transition default sound ui_spooky_action.wav should be imported")
 	_check(ResourceLoader.exists(ChapterSelectRoom.BackgroundMusicPath)
-		and ChapterSelectRoom.BackgroundMusicPath == "res://assets/dr/audio/mod_menu.ogg",
-		"chapter select BGM mod_menu.ogg should be imported and configured")
+		and ChapterSelectRoom.BackgroundMusicPath == "res://assets/dr/audio/AUDIO_DRONE.ogg",
+		"chapter select BGM AUDIO_DRONE.ogg should be imported and configured")
 	_check(DrChapterSelect.DEFAULT_ENTER_SOUND == "ui_spooky_action"
 		and DrChapterSelect.resolved_chapter_enter_sound({}) == "ui_spooky_action"
 		and DrChapterSelect.chapter_enter_sound({"enter_sound": "none"}) == "none"
@@ -245,7 +245,7 @@ func _check_room_intro_and_navigation() -> void:
 		return
 	_check(room.is_bgm_playing() and _boot.audio.get_bgm(0) == ChapterSelectRoom.BackgroundMusicPath
 		and _boot.audio.is_bgm_playing(0),
-		"chapter-select room should start the looping menu BGM")
+		"chapter-select room should start the looping AUDIO_DRONE ambience")
 	await _ticks(1)
 	var panel : DrChapterSelect = room.chapter_select
 	_wire_panel(panel)

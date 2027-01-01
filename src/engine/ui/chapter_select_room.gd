@@ -6,8 +6,9 @@ extends MapRoom
 ## out then quits the game from Quit.
 
 const RoomNameText : String = "room_chapter_select"
-## Background music loop for the chapter-select screen.
-const BackgroundMusicPath : String = "res://assets/dr/audio/mod_menu.ogg"
+## Background loop for the chapter-select screen: Deltarune's AUDIO_DRONE (a droning sound
+## that pulses every few seconds).
+const BackgroundMusicPath : String = "res://assets/dr/audio/AUDIO_DRONE.ogg"
 ## Default chapter entry sound (overridden by a chapter's `enter_sound` value).
 const DefaultChapterTransitionSound : String = DrChapterSelect.DEFAULT_ENTER_SOUND
 ## Kristal Fader fadeOut speed = 0.5 s for Quit (our alpha rate is 1 / seconds).
