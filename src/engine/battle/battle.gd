@@ -2036,23 +2036,23 @@ func _handle_menu_input() -> void:
 
 	match int(menu_value):
 		BattleMenu.ButtonSlot:
-			# The reference plays snd_menu_switch from Step_0 right before the setter; the
+			# The reference plays ui_move from Step_0 right before the setter; the
 			# setters themselves are silent.
 			if input_service.is_pressed(UtInput.Left):
 				var button : int = menu_choice_button - 1
 				if button < 0:
 					button = 3
-				_play_menu_sound("snd_menu_switch")
+				_play_menu_sound("ui_move")
 				set_menu_choice_button(button, true)
 			elif input_service.is_pressed(UtInput.Right):
 				var button : int = menu_choice_button + 1
 				if button > 3:
 					button = 0
-				_play_menu_sound("snd_menu_switch")
+				_play_menu_sound("ui_move")
 				set_menu_choice_button(button, true)
 
 			if input_service.is_pressed(UtInput.Confirm):
-				_play_menu_sound("snd_menu_confirm")
+				_play_menu_sound("ui_select")
 				match menu_choice_button:
 					BattleMenuChoiceButton.Fight:
 						set_menu(BattleMenu.FightTarget)
@@ -2062,7 +2062,7 @@ func _handle_menu_input() -> void:
 						if item_count > 0:
 							set_menu(BattleMenu.Item)
 						else:
-							_stop_menu_sound("snd_menu_confirm")
+							_stop_menu_sound("ui_select")
 					BattleMenuChoiceButton.Mercy:
 						set_menu(BattleMenu.Mercy)
 
@@ -2070,87 +2070,87 @@ func _handle_menu_input() -> void:
 			if input_service.is_pressed(UtInput.Up):
 				var enemy : int = menu_choice_enemy - 1
 				if enemy >= 0:
-					_play_menu_sound("snd_menu_switch")
+					_play_menu_sound("ui_move")
 					set_menu_choice_enemy(enemy, true)
 			elif input_service.is_pressed(UtInput.Down):
 				var enemy : int = menu_choice_enemy + 1
 				if enemy < enemy_number:
-					_play_menu_sound("snd_menu_switch")
+					_play_menu_sound("ui_move")
 					set_menu_choice_enemy(enemy, true)
 
 			# Step_0.gml: CANCEL and CONFIRM are two independent ifs here (no else-if).
 			if input_service.is_pressed(UtInput.Cancel):
 				set_menu(BattleMenu.ButtonSlot)
 			if input_service.is_pressed(UtInput.Confirm):
-				_play_menu_sound("snd_menu_confirm")
+				_play_menu_sound("ui_select")
 				set_menu(BattleMenu.FightAim if menu_value == BattleMenu.FightTarget else BattleMenu.ActAction)
 
 		BattleMenu.ActAction:
 			if input_service.is_pressed(UtInput.Up):
 				var action : int = menu_choice_action - 2
 				if action >= 0:
-					_play_menu_sound("snd_menu_switch")
+					_play_menu_sound("ui_move")
 					set_menu_choice_action(action, true)
 			elif input_service.is_pressed(UtInput.Down):
 				var action : int = menu_choice_action + 2
 				if action < action_number:
-					_play_menu_sound("snd_menu_switch")
+					_play_menu_sound("ui_move")
 					set_menu_choice_action(action, true)
 
 			if input_service.is_pressed(UtInput.Left):
 				if menu_choice_action % 2 == 1:
 					var action : int = menu_choice_action - 1
 					if action >= 0:
-						_play_menu_sound("snd_menu_switch")
+						_play_menu_sound("ui_move")
 						set_menu_choice_action(action, true)
 			elif input_service.is_pressed(UtInput.Right):
 				if menu_choice_action % 2 == 0:
 					var action : int = menu_choice_action + 1
 					if action < action_number:
-						_play_menu_sound("snd_menu_switch")
+						_play_menu_sound("ui_move")
 						set_menu_choice_action(action, true)
 
 			if input_service.is_pressed(UtInput.Cancel):
 				set_menu(BattleMenu.ActTarget)
 			elif input_service.is_pressed(UtInput.Confirm):
-				_play_menu_sound("snd_menu_confirm")
+				_play_menu_sound("ui_select")
 				end_menu()
 
 		BattleMenu.Item:
 			if input_service.is_pressed(UtInput.Up):
 				var slot : int = menu_choice_item - 1
 				if slot >= 0:
-					_play_menu_sound("snd_menu_switch")
+					_play_menu_sound("ui_move")
 					set_menu_choice_item(slot, true)
 			elif input_service.is_pressed(UtInput.Down):
 				var slot : int = menu_choice_item + 1
 				if slot < item_count:
-					_play_menu_sound("snd_menu_switch")
+					_play_menu_sound("ui_move")
 					set_menu_choice_item(slot, true)
 			elif input_service.is_pressed(UtInput.Cancel):
 				set_menu(BattleMenu.ButtonSlot)
 			elif input_service.is_pressed(UtInput.Confirm):
-				_play_menu_sound("snd_menu_confirm")
+				_play_menu_sound("ui_select")
 				end_menu()
 
 		BattleMenu.Mercy:
 			if input_service.is_pressed(UtInput.Up):
 				var mercy : int = menu_choice_mercy - 1
 				if mercy >= 0:
-					_play_menu_sound("snd_menu_switch")
+					_play_menu_sound("ui_move")
 					set_menu_choice_mercy(mercy, true)
 			elif input_service.is_pressed(UtInput.Down):
 				var mercy : int = menu_choice_mercy + 1
 				var in_range : bool = mercy < menu_choice_mercy_override_number if menu_choice_mercy_override \
 					else mercy <= (1 if menu_mercy_flee_enabled else 0)
 				if in_range:
-					_play_menu_sound("snd_menu_switch")
+					_play_menu_sound("ui_move")
 					set_menu_choice_mercy(mercy, true)
 
 			if input_service.is_pressed(UtInput.Cancel):
 				set_menu(BattleMenu.ButtonSlot)
 			elif input_service.is_pressed(UtInput.Confirm):
-				_play_menu_sound("snd_menu_confirm")
+				_play_menu_sound("ui_select")
 				end_menu()
 
 		BattleMenu.FightAim, BattleMenu.FightAnim, BattleMenu.FightDamage:
@@ -2256,18 +2256,24 @@ func set_menu_choice_mercy(value : int, call_event : bool) -> bool:
 	return true
 
 
+func _resolve_menu_sound(sound : String) -> String:
+	var path : String = DrBattleAssets.sound_path(sound)
+	return path if not path.is_empty() else sound
+
+
 func _play_menu_sound(sound : String) -> void:
 	var boot : GameBootstrap = GameBootstrap.instance
 	if boot == null or boot.audio == null:
 		return
-	if boot.audio.has_sound(sound):
-		boot.audio.play_sound(sound)
+	var resolved : String = _resolve_menu_sound(sound)
+	if boot.audio.has_sound(resolved):
+		boot.audio.play_sound(resolved)
 
 
 func _stop_menu_sound(sound : String) -> void:
 	var boot : GameBootstrap = GameBootstrap.instance
 	if boot != null and boot.audio != null:
-		boot.audio.stop_sfx(sound)
+		boot.audio.stop_sfx(_resolve_menu_sound(sound))
 
 
 # -------------------------------------------------------------- fight menu

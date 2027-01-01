@@ -281,7 +281,7 @@ func _update_select(input : InputService) -> void:
 		_request_back()
 		return
 	if input.is_pressed(UtInput.Confirm):
-		_play("snd_menu_confirm")
+		_play("ui_select")
 		if selected_y <= FileCount:
 			_focus_file(selected_y - 1, "", [])
 		elif selected_y == 5:
@@ -304,7 +304,7 @@ func _update_select(input : InputService) -> void:
 
 func _update_copy(input : InputService) -> void:
 	if input.is_pressed(UtInput.Cancel):
-		_play("snd_menu_cancel")
+		_play("ui_cancel")
 		if copied_file >= 0:
 			selected_y = copied_file + 1
 			copied_file = -1
@@ -317,33 +317,33 @@ func _update_copy(input : InputService) -> void:
 		if selected_y <= FileCount:
 			if copied_file < 0:
 				if file_has_save(selected_y - 1):
-					_play("snd_menu_confirm")
+					_play("ui_select")
 					copied_file = selected_y - 1
 					selected_y = 1
 				else:
-					_play("snd_menu_cancel")
+					_play("ui_cancel")
 					_set_result(_tr("ui.file_select.cant_copy", "It can't be copied."))
 				return
 			var target_index : int = selected_y - 1
 			if target_index == copied_file:
-				_play("snd_menu_cancel")
+				_play("ui_cancel")
 				_set_result(_tr("ui.file_select.copy_same", "You can't copy there."))
 				return
 			if file_has_save(target_index):
-				_play("snd_menu_confirm")
+				_play("ui_select")
 				var overwrite_choices : Array[String] = [
 					_tr("ui.file_select.yes", "Yes"), _tr("ui.file_select.no", "No")]
 				_focus_file(target_index, _tr("ui.file_select.copy_over", "Copy over this file?"),
 					overwrite_choices)
 				return
-			_play("snd_menu_confirm")
+			_play("ui_spooky_action")
 			_copy_file(copied_file, target_index)
 			copied_file = -1
 			screen_state = ScreenState.SELECT
 			selected_x = 1
 			selected_y = 4
 			return
-		_play("snd_menu_confirm")
+		_play("ui_select")
 		copied_file = -1
 		screen_state = ScreenState.SELECT
 		selected_x = 1
@@ -354,7 +354,7 @@ func _update_copy(input : InputService) -> void:
 
 func _update_erase(input : InputService) -> void:
 	if input.is_pressed(UtInput.Cancel):
-		_play("snd_menu_cancel")
+		_play("ui_cancel")
 		screen_state = ScreenState.SELECT
 		selected_x = 2
 		selected_y = 4
@@ -362,17 +362,17 @@ func _update_erase(input : InputService) -> void:
 	if input.is_pressed(UtInput.Confirm):
 		if selected_y <= FileCount:
 			if file_has_save(selected_y - 1):
-				_play("snd_menu_confirm")
+				_play("ui_select")
 				var erase_choices : Array[String] = [
 					_tr("ui.file_select.yes", "Yes"), _tr("ui.file_select.no", "No")]
 				_focus_file(selected_y - 1, _tr("ui.file_select.erase_this", "Erase this file?"),
 					erase_choices)
 				erase_stage = 1
 			else:
-				_play("snd_menu_cancel")
+				_play("ui_cancel")
 				_set_result(_tr("ui.file_select.nothing_erase", "There's nothing to erase."))
 			return
-		_play("snd_menu_confirm")
+		_play("ui_select")
 		screen_state = ScreenState.SELECT
 		selected_x = 2
 		selected_y = 4
@@ -381,7 +381,7 @@ func _update_erase(input : InputService) -> void:
 
 
 func _request_back() -> void:
-	_play("snd_menu_cancel")
+	_play("ui_cancel")
 	if close_on_cancel:
 		close()
 	else:
@@ -406,7 +406,7 @@ func _navigate_grid(input : InputService, allow_bottom_x : bool) -> void:
 	else:
 		selected_x = 1
 	if old_x != selected_x or old_y != selected_y:
-		_play("snd_menu_switch")
+		_play("ui_move")
 
 
 func _navigate_copy_erase(input : InputService) -> void:
@@ -417,27 +417,27 @@ func _navigate_copy_erase(input : InputService) -> void:
 		selected_y = mini(4, selected_y + 1)
 	selected_x = 1
 	if old_y != selected_y:
-		_play("snd_menu_switch")
+		_play("ui_move")
 
 
 func _update_focused(input : InputService) -> void:
 	if input.is_pressed(UtInput.Cancel):
-		_play("snd_menu_cancel")
+		_play("ui_cancel")
 		_cancel_focused()
 		return
 	if input.is_pressed(UtInput.Left) and selected_choice > 0:
 		selected_choice -= 1
-		_play("snd_menu_switch")
+		_play("ui_move")
 		return
 	if input.is_pressed(UtInput.Right) and selected_choice < focused_choices.size() - 1:
 		selected_choice += 1
-		_play("snd_menu_switch")
+		_play("ui_move")
 		return
 	if not input.is_pressed(UtInput.Confirm):
 		return
 	match screen_state:
 		ScreenState.SELECT:
-			_play("snd_menu_confirm")
+			_play("ui_select")
 			if selected_choice == 0:
 				var index : int = focused_file
 				_clear_focus()
@@ -455,8 +455,7 @@ func _update_focused(input : InputService) -> void:
 
 func _handle_erase_confirm() -> void:
 	if selected_choice == 0 and erase_stage == 1:
-		_play("snd_menu_confirm")
-		_play("snd_menu_switch")
+		_play("ui_select")
 		erase_stage = 2
 		focused_prompt = _tr("ui.file_select.erase_really", "Really erase it?")
 		var really_choices : Array[String] = [
@@ -465,7 +464,7 @@ func _handle_erase_confirm() -> void:
 		selected_choice = 0
 		return
 	if selected_choice == 0 and erase_stage == 2:
-		_play("snd_menu_confirm")
+		_play("ui_spooky_action")
 		var index : int = focused_file
 		if index >= 0 and boot != null and boot.save != null:
 			boot.save.erase_slot(SaveService.slot_key(index))
@@ -477,7 +476,7 @@ func _handle_erase_confirm() -> void:
 		selected_y = 4
 		erase_stage = 1
 		return
-	_play("snd_menu_confirm")
+	_play("ui_select")
 	_clear_focus()
 	screen_state = ScreenState.SELECT
 	selected_x = 2
@@ -487,7 +486,7 @@ func _handle_erase_confirm() -> void:
 
 func _handle_copy_confirm() -> void:
 	if selected_choice == 0:
-		_play("snd_menu_confirm")
+		_play("ui_spooky_action")
 		var target_index : int = focused_file
 		if copied_file >= 0 and target_index >= 0:
 			_copy_file(copied_file, target_index)
@@ -497,7 +496,7 @@ func _handle_copy_confirm() -> void:
 		selected_x = 1
 		selected_y = 4
 		return
-	_play("snd_menu_confirm")
+	_play("ui_select")
 	copied_file = -1
 	_clear_focus()
 	screen_state = ScreenState.SELECT
@@ -563,10 +562,10 @@ func load_file(index : int) -> bool:
 		return false
 	var key : String = SaveService.slot_key(index)
 	if not boot.save.has_save(key):
-		_play("snd_menu_cancel")
+		_play("ui_cancel")
 		return false
 	if defer_external_actions:
-		_play("snd_menu_confirm")
+		_play("ui_select")
 		load_requested.emit(index)
 		return true
 	return perform_load(index)
@@ -578,11 +577,11 @@ func perform_load(index : int) -> bool:
 		return false
 	var key : String = SaveService.slot_key(index)
 	if not boot.save.has_save(key):
-		_play("snd_menu_cancel")
+		_play("ui_cancel")
 		return false
 	if not UiPersistence.load_game(boot, key):
 		push_warning("MainMenuFileSelect: failed to load slot \"%s\"" % key)
-		_play("snd_menu_cancel")
+		_play("ui_cancel")
 		return false
 	var scene_path : String = UiPersistence.room_scene_path(boot)
 	if scene_path.is_empty():
@@ -591,9 +590,9 @@ func perform_load(index : int) -> bool:
 		push_error(message)
 		if DisplayServer.get_name().to_lower() != "headless":
 			OS.alert(message, "ERROR")
-		_play("snd_menu_cancel")
+		_play("ui_cancel")
 		return false
-	_play("snd_menu_confirm")
+	_play("ui_select")
 	close()
 	loaded.emit(key)
 	boot.world.change_room(scene_path)
@@ -602,7 +601,7 @@ func perform_load(index : int) -> bool:
 
 func _request_new_game(index : int) -> void:
 	var key : String = SaveService.slot_key(index)
-	_play("snd_menu_confirm")
+	_play("ui_select")
 	if defer_external_actions:
 		new_game_requested.emit(key)
 		return
@@ -823,4 +822,5 @@ func _tr(key : String, fallback : String) -> String:
 
 func _play(sound_name : String) -> void:
 	if boot != null and boot.audio != null:
-		boot.audio.play_sound(sound_name)
+		var path : String = DrBattleAssets.sound_path(sound_name)
+		boot.audio.play_sound(path if not path.is_empty() else sound_name)

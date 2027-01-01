@@ -145,9 +145,9 @@ func _check_dark_storage_flow() -> void:
 	_check(panel != null, "setup: dark save panel should reach MAIN")
 	if panel == null:
 		return
-	_check(panel.is_bgm_playing() and _boot.audio.get_bgm(0) == UiSave.BackgroundMusicPath
-		and _boot.audio.is_bgm_playing(0),
-		"UiSave MAIN should play the configured save-screen BGM")
+	_check(not panel.is_bgm_playing()
+		and _boot.audio.get_bgm(0) == PREV_BGM and _boot.audio.is_bgm_playing(0),
+		"dark-world UiSave should keep the world BGM instead of playing the save-screen BGM")
 	_check(not panel.is_light_world(), "dark world should use SaveMenu mode")
 	_check(panel.can_open_storage(), "dark save panel should enable Storage with the 24-slot storage")
 	_check(panel.main_button_labels() == ["Save", "Return", "Storage", "Recruits"],
@@ -166,7 +166,7 @@ func _check_dark_storage_flow() -> void:
 	_check(storage != null and storage.is_open, "Confirm on Storage should open DarkStorageMenu")
 	_check(await _wait_for_node_gone("UiSave"), "opening Storage should close the save panel")
 	_check(_boot.audio.get_bgm(0) == PREV_BGM and _boot.audio.is_bgm_playing(0),
-		"closing UiSave should restore the previous overworld BGM")
+		"closing dark UiSave should leave the previous overworld BGM playing")
 	if storage == null:
 		return
 	_check(storage.state() == DarkStorageMenu.State.SELECT and storage.active_list() == 1,

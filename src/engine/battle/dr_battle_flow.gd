@@ -133,7 +133,7 @@ func _play_sound(dr_name : String, fallback : String = "") -> void:
 
 
 func _play_cant_select() -> void:
-	_play_sound("ui_cant_select", "snd_menu_cancel")
+	_play_sound("ui_cant_select")
 
 
 # ---------------------------------------------------------------------------------------
@@ -413,7 +413,7 @@ func _move_action_button(step : int) -> void:
 	selected_button_index = next
 	selected_action_id = ids[next]
 	_publish_legacy_button()
-	_play_sound("ui_move", "snd_menu_switch")
+	_play_sound("ui_move")
 
 
 func _confirm_action_button() -> void:
@@ -423,25 +423,25 @@ func _confirm_action_button() -> void:
 	match selected_action_id:
 		"fight":
 			if _open_enemy_select("attack"):
-				_play_sound("ui_select", "snd_menu_confirm")
+				_play_sound("ui_select")
 		"act":
 			if _open_enemy_select("act"):
-				_play_sound("ui_select", "snd_menu_confirm")
+				_play_sound("ui_select")
 		"magic":
 			if _open_magic_menu(""):
-				_play_sound("ui_select", "snd_menu_confirm")
+				_play_sound("ui_select")
 			else:
 				_play_cant_select()
 		"item":
 			if _open_item_menu(-1):
-				_play_sound("ui_select", "snd_menu_confirm")
+				_play_sound("ui_select")
 			else:
 				_play_cant_select()
 		"spare":
 			if _open_enemy_select("spare"):
-				_play_sound("ui_select", "snd_menu_confirm")
+				_play_sound("ui_select")
 		"defend":
-			_play_sound("ui_select", "snd_menu_confirm")
+			_play_sound("ui_select")
 			var action : BattleAction = BattleAction.new()
 			action.action_type = "defend"
 			_queue_action(action)
@@ -467,7 +467,7 @@ func _cancel_action_selection() -> void:
 			member.selected_spell = ""
 			member.selected_item_index = -1
 			member.reset_head_icon()
-		_play_sound("ui_cancel", "snd_menu_cancel")
+		_play_sound("ui_cancel")
 		# X-Actions are chosen from the MAGIC button, so undo returns to MAGIC there.
 		var restore_action : String = "magic" if action.is_x_action else action.action_type
 		_begin_selecting_member(i, restore_action)
@@ -540,7 +540,7 @@ func _cycle_enemy_selection(step : int) -> void:
 		return
 	selected_enemy_index = next
 	battle.menu_choice_enemy = selected_enemy_index
-	_play_sound("ui_move", "snd_menu_switch")
+	_play_sound("ui_move")
 
 
 func _confirm_enemy_select() -> void:
@@ -549,19 +549,19 @@ func _confirm_enemy_select() -> void:
 		return
 	match reason:
 		"attack":
-			_play_sound("ui_select", "snd_menu_confirm")
+			_play_sound("ui_select")
 			var action : BattleAction = BattleAction.new()
 			action.action_type = "fight"
 			action.target_enemy_slot = enemy.slot
 			_queue_action(action)
 		"spare":
-			_play_sound("ui_select", "snd_menu_confirm")
+			_play_sound("ui_select")
 			var spare_action : BattleAction = BattleAction.new()
 			spare_action.action_type = "spare"
 			spare_action.target_enemy_slot = enemy.slot
 			_queue_action(spare_action)
 		"magic":
-			_play_sound("ui_select", "snd_menu_confirm")
+			_play_sound("ui_select")
 			var spell_action : BattleAction = BattleAction.new()
 			spell_action.action_type = "magic"
 			spell_action.spell_id = selected_spell_id
@@ -570,7 +570,7 @@ func _confirm_enemy_select() -> void:
 			spell_action.tp_cost = float(spell.get("cost", 0.0))
 			_queue_action(spell_action)
 		"xact":
-			_play_sound("ui_select", "snd_menu_confirm")
+			_play_sound("ui_select")
 			var xact_action : BattleAction = BattleAction.new()
 			xact_action.action_type = "act"
 			xact_action.is_x_action = true
@@ -583,13 +583,13 @@ func _confirm_enemy_select() -> void:
 					xact_action.tp_cost = float((battle.xactions[xact_index] as Dictionary).get("tp", 0.0))
 			_queue_action(xact_action)
 		"act":
-			_play_sound("ui_select", "snd_menu_confirm")
+			_play_sound("ui_select")
 			if not _open_act_menu():
 				_play_cant_select()
 
 
 func _cancel_enemy_select() -> void:
-	_play_sound("ui_cancel", "snd_menu_cancel")
+	_play_sound("ui_cancel")
 	match reason:
 		"magic":
 			_open_magic_menu(selected_spell_id)
@@ -908,7 +908,7 @@ func _move_menu(dx : int, dy : int) -> void:
 	elif reason == "item":
 		selected_item_index = int(menu_items[menu_selection].get("item_index", -1))
 	_update_preview()
-	_play_sound("ui_move", "snd_menu_switch")
+	_play_sound("ui_move")
 
 
 func _confirm_menu_select() -> void:
@@ -930,10 +930,10 @@ func _confirm_menu_select() -> void:
 			act_action.target_enemy_slot = enemy.slot
 			var act_key : String = act_action.act_id if not act_action.act_id.is_empty() else act_action.act_name
 			act_action.tp_gain = enemy.get_act_tension(act_key)
-			_play_sound("ui_select", "snd_menu_confirm")
+			_play_sound("ui_select")
 			_queue_action(act_action)
 		"magic":
-			_play_sound("ui_select", "snd_menu_confirm")
+			_play_sound("ui_select")
 			if String(item.get("kind", "")) == "xact":
 				selected_spell_id = ""
 				selected_xact_id = int(item.get("xact_id", 0))
@@ -953,7 +953,7 @@ func _confirm_menu_select() -> void:
 				spell_action.tp_cost = float(item.get("tp", 0.0))
 				_queue_action(spell_action)
 		"item":
-			_play_sound("ui_select", "snd_menu_confirm")
+			_play_sound("ui_select")
 			selected_item_index = int(item.get("item_index", -1))
 			selected_item_id = _battle_item_id_at(selected_item_index)
 			if not _is_light_battle():
@@ -987,7 +987,7 @@ static func _inventory_item_id(index : int) -> String:
 
 
 func _cancel_menu_select() -> void:
-	_play_sound("ui_cancel", "snd_menu_cancel")
+	_play_sound("ui_cancel")
 	battle.set_tension_preview(0.0)
 	_return_to_action_select()
 
@@ -1023,7 +1023,7 @@ func _cycle_party_target(step : int) -> void:
 	if next == target_party_index:
 		return
 	target_party_index = next
-	_play_sound("ui_move", "snd_menu_switch")
+	_play_sound("ui_move")
 
 
 func _confirm_party_select() -> void:
@@ -1032,7 +1032,7 @@ func _confirm_party_select() -> void:
 	target_party_index = clampi(target_party_index, 0, battle.party_members.size() - 1)
 	match reason:
 		"magic":
-			_play_sound("ui_select", "snd_menu_confirm")
+			_play_sound("ui_select")
 			var spell_action : BattleAction = BattleAction.new()
 			spell_action.action_type = "magic"
 			spell_action.spell_id = selected_spell_id
@@ -1042,7 +1042,7 @@ func _confirm_party_select() -> void:
 			spell_action.tp_cost = float(spell.get("cost", 0.0))
 			_queue_action(spell_action)
 		"item":
-			_play_sound("ui_select", "snd_menu_confirm")
+			_play_sound("ui_select")
 			var item_action : BattleAction = BattleAction.new()
 			item_action.action_type = "item"
 			item_action.item_index = selected_item_index
@@ -1052,7 +1052,7 @@ func _confirm_party_select() -> void:
 
 
 func _cancel_party_select() -> void:
-	_play_sound("ui_cancel", "snd_menu_cancel")
+	_play_sound("ui_cancel")
 	if reason == "magic":
 		_open_magic_menu(selected_spell_id)
 	elif reason == "item":

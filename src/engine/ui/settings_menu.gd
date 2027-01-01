@@ -198,47 +198,47 @@ func _update_main(boot_ : GameBootstrap, input : InputService) -> void:
 	if input.is_pressed(UtInput.Up) and _index > 0:
 		_index -= 1
 		_update_scroll()
-		_play(boot_, "snd_menu_switch")
+		_play(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Down) and _index < _options.size() - 1:
 		_index += 1
 		_update_scroll()
-		_play(boot_, "snd_menu_switch")
+		_play(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Confirm):
 		var settings : SettingsService = boot_.settings
 		match selected_option_id():
 			"volume":
 				_state = State.VOLUME
 				_volume_noise_timer = 3.0
-				_play(boot_, "snd_menu_confirm")
+				_play(boot_, "ui_select")
 			"controls":
 				_state = State.REBIND
 				_rebind_index = 0
 				_rebinding = false
 				_reset_flash_timer = 0.0
-				_play(boot_, "snd_menu_confirm")
+				_play(boot_, "ui_select")
 			"vfx":
 				if settings != null:
 					settings.toggle_simplify_vfx()
 				_refresh_options()
-				_play(boot_, "snd_menu_confirm")
+				_play(boot_, "ui_select")
 			"fullscreen":
 				if settings != null:
 					settings.toggle_fullscreen()
 				_refresh_options()
-				_play(boot_, "snd_menu_confirm")
+				_play(boot_, "ui_select")
 			"autorun":
 				if settings != null:
 					settings.toggle_auto_run()
 				_refresh_options()
-				_play(boot_, "snd_menu_confirm")
+				_play(boot_, "ui_select")
 			"fps":
 				_state = State.FPS
-				_play(boot_, "snd_menu_confirm")
+				_play(boot_, "ui_select")
 			"back":
-				_play(boot_, "snd_menu_switch")
+				_play(boot_, "ui_select")
 				close()
 	elif input.is_pressed(UtInput.Cancel):
-		_play(boot_, "snd_menu_switch")
+		_play(boot_, "ui_move")
 		close()
 
 
@@ -247,7 +247,7 @@ func _update_fps(boot_ : GameBootstrap, input : InputService) -> void:
 	if input.is_pressed(UtInput.Confirm) or input.is_pressed(UtInput.Cancel):
 		_state = State.MAIN
 		_refresh_options()
-		_play(boot_, "snd_menu_confirm")
+		_play(boot_, "ui_select")
 		return
 	var direction : int = 0
 	if input.is_pressed(UtInput.Left):
@@ -269,7 +269,7 @@ func _update_fps(boot_ : GameBootstrap, input : InputService) -> void:
 	index = posmod(index + direction, FPS_VALUES.size())
 	boot_.settings.set_max_fps(FPS_VALUES[index])
 	_update_fps_option(boot_)
-	_play(boot_, "snd_menu_switch")
+	_play(boot_, "ui_move")
 
 
 func _update_fps_option(boot_ : GameBootstrap) -> void:
@@ -291,7 +291,7 @@ func _update_volume(boot_ : GameBootstrap, input : InputService, delta : float) 
 			boot_.settings.commit_master_volume()
 		_state = State.MAIN
 		_refresh_options()
-		_play(boot_, "snd_menu_confirm")
+		_play(boot_, "ui_select")
 		return
 
 	var dt_mult : float = delta * OverworldRules.ReferenceHz
@@ -304,14 +304,14 @@ func _update_volume(boot_ : GameBootstrap, input : InputService, delta : float) 
 				boot_.settings.master_volume - (2.0 * dt_mult) / 100.0, false)
 			if _volume_noise_timer >= 3.0:
 				_volume_noise_timer -= 3.0
-				_play(boot_, "snd_noise")
+				_play(boot_, "noise")
 			_update_volume_option(boot_)
 		elif right and not left:
 			boot_.settings.set_master_volume(
 				boot_.settings.master_volume + (2.0 * dt_mult) / 100.0, false)
 			if _volume_noise_timer >= 3.0:
 				_volume_noise_timer -= 3.0
-				_play(boot_, "snd_noise")
+				_play(boot_, "noise")
 			_update_volume_option(boot_)
 	if not left and not right:
 		_volume_noise_timer = 3.0
@@ -333,29 +333,29 @@ func _update_rebind(boot_ : GameBootstrap, input : InputService, delta : float) 
 
 	if input.is_pressed(UtInput.Up) and _rebind_index > 0:
 		_rebind_index -= 1
-		_play(boot_, "snd_menu_switch")
+		_play(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Down) and _rebind_index < REBIND_ROW_COUNT - 1:
 		_rebind_index += 1
-		_play(boot_, "snd_menu_switch")
+		_play(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Confirm):
 		if _rebind_index < 7:
 			_rebinding = true
-			_play(boot_, "snd_menu_confirm")
+			_play(boot_, "ui_select")
 		elif _rebind_index == 7:
 			if boot_.settings != null:
 				boot_.settings.reset_keybinds()
 			_reset_flash_timer = 10.0
-			_play(boot_, "snd_menu_confirm")
+			_play(boot_, "ui_select")
 		else:
 			_state = State.MAIN
 			_index = 1
 			_rebinding = false
-			_play(boot_, "snd_menu_confirm")
+			_play(boot_, "ui_select")
 	elif input.is_pressed(UtInput.Cancel):
 		_state = State.MAIN
 		_index = 1
 		_rebinding = false
-		_play(boot_, "snd_menu_switch")
+		_play(boot_, "ui_cancel_small")
 
 
 func _unhandled_input(event : InputEvent) -> void:
@@ -382,7 +382,7 @@ func _apply_rebind_key(keycode : int) -> bool:
 	var boot_ : GameBootstrap = boot
 	if keycode == KEY_ESCAPE:
 		_rebinding = false
-		_play(boot_, "snd_menu_cancel")
+		_play(boot_, "ui_cant_select")
 		return false
 	var settings : SettingsService = boot_.settings if boot_ != null else null
 	if settings == null:
@@ -394,7 +394,7 @@ func _apply_rebind_key(keycode : int) -> bool:
 		return false
 	var ok : bool = settings.rebind_key(order[_rebind_index], keycode)
 	_rebinding = false
-	_play(boot_, "snd_menu_confirm" if ok else "snd_menu_cancel")
+	_play(boot_, "ui_select" if ok else "ui_cant_select")
 	return ok
 
 
@@ -405,7 +405,8 @@ func apply_rebind_key(keycode : int) -> bool:
 
 func _play(boot_ : GameBootstrap, sound_name : String) -> void:
 	if boot_ != null and boot_.audio != null:
-		boot_.audio.play_sound(sound_name)
+		var path : String = DrBattleAssets.sound_path(sound_name)
+		boot_.audio.play_sound(path if not path.is_empty() else sound_name)
 
 
 func _draw_view(view : UiView) -> void:

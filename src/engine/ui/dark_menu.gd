@@ -227,7 +227,7 @@ func _on_init() -> void:
 	if player != null:
 		player.moveable_menu = false
 	if boot_ != null:
-		_play_sound(boot_, "snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 
 
 func _exit_tree() -> void:
@@ -357,13 +357,14 @@ static func advance_slide_closed(current : float, hidden : float, dt_mult : floa
 func _start_close(boot_ : GameBootstrap) -> void:
 	if _closing or _closed:
 		return
-	_play_sound(boot_, "snd_menu_switch")
+	_play_sound(boot_, "ui_cancel_small")
 	close()
 
 
 func _play_sound(boot_ : GameBootstrap, sound_name : String) -> void:
 	if boot_ != null and boot_.audio != null:
-		boot_.audio.play_sound(sound_name)
+		var path : String = DrBattleAssets.sound_path(sound_name)
+		boot_.audio.play_sound(path if not path.is_empty() else sound_name)
 
 
 # ---------------------------------------------------------------------------------------
@@ -373,12 +374,12 @@ func _play_sound(boot_ : GameBootstrap, sound_name : String) -> void:
 func _update_main(boot_ : GameBootstrap, input : InputService) -> void:
 	if input.is_pressed(UtInput.Left):
 		_selected_button = posmod(_selected_button - 1, BUTTON_COUNT)
-		_play_sound(boot_, "snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Right):
 		_selected_button = posmod(_selected_button + 1, BUTTON_COUNT)
-		_play_sound(boot_, "snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Confirm):
-		_play_sound(boot_, "snd_menu_confirm")
+		_play_sound(boot_, "ui_select")
 		match _selected_button:
 			0:
 				_open_item(boot_)
@@ -445,7 +446,7 @@ func _close_submenu(boot_ : GameBootstrap) -> void:
 	_item_action = ""
 	_item_target_all = false
 	_set_description("", false)
-	_play_sound(boot_, "snd_menu_switch")
+	_play_sound(boot_, "ui_cancel_small")
 
 
 func _set_description(text : String, visible_flag : bool) -> void:
@@ -547,19 +548,19 @@ func _update_item(boot_ : GameBootstrap, input : InputService) -> void:
 	if _item_state == ItemState.TABS:
 		if input.is_pressed(UtInput.Left):
 			_item_tab = posmod(_item_tab - 1, 3)
-			_play_sound(boot_, "snd_menu_switch")
+			_play_sound(boot_, "ui_move")
 		elif input.is_pressed(UtInput.Right):
 			_item_tab = posmod(_item_tab + 1, 3)
-			_play_sound(boot_, "snd_menu_switch")
+			_play_sound(boot_, "ui_move")
 		elif input.is_pressed(UtInput.Confirm):
 			var ids : Array[String] = DarkMenuModel.get_item_ids(boot_, _item_tab)
 			if ids.is_empty():
-				_play_sound(boot_, "snd_menu_cancel")
+				_play_sound(boot_, "ui_cant_select")
 				return
 			_item_state = ItemState.LIST
 			_item_index = 0
 			_set_description(_item_description_for(ids[0]), true)
-			_play_sound(boot_, "snd_menu_confirm")
+			_play_sound(boot_, "ui_select")
 		elif input.is_pressed(UtInput.Cancel):
 			_close_submenu(boot_)
 		return
@@ -599,11 +600,11 @@ func _update_item(boot_ : GameBootstrap, input : InputService) -> void:
 	elif input.is_pressed(UtInput.Cancel):
 		_item_state = ItemState.TABS
 		_set_description("", false)
-		_play_sound(boot_, "snd_menu_switch")
+		_play_sound(boot_, "ui_cancel_small")
 		return
 
 	if _item_index != old_index:
-		_play_sound(boot_, "snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 		_set_description(_item_description_for(item_ids[_item_index]), true)
 
 
@@ -614,7 +615,7 @@ func _confirm_item_grid(boot_ : GameBootstrap) -> void:
 	var item_id : String = item_ids[_item_index]
 	var item_def : DarkItemDef = DarkMenuModel.get_item(boot_, item_id)
 	if item_def == null:
-		_play_sound(boot_, "snd_menu_cancel")
+		_play_sound(boot_, "ui_cant_select")
 		return
 	if _item_tab == 1:
 		# Kristal TOSS tab asks "Really throw away the X?" through partySelect("ALL").
@@ -623,10 +624,10 @@ func _confirm_item_grid(boot_ : GameBootstrap) -> void:
 		_item_state = ItemState.TARGET
 		_selected_party = 0
 		_set_description(LangService.translate("ui.dark.toss.confirm") % item_def.get_name(), true)
-		_play_sound(boot_, "snd_menu_confirm")
+		_play_sound(boot_, "ui_select")
 		return
 	if not item_def.is_usable_in_world():
-		_play_sound(boot_, "snd_menu_cancel")
+		_play_sound(boot_, "ui_cant_select")
 		return
 	if item_def.target == DarkItemDef.TARGET_ALLY or item_def.target == DarkItemDef.TARGET_PARTY:
 		_item_action = "use"
@@ -634,7 +635,7 @@ func _confirm_item_grid(boot_ : GameBootstrap) -> void:
 		_item_state = ItemState.TARGET
 		_selected_party = 0
 		_set_description(item_def.get_description(), true)
-		_play_sound(boot_, "snd_menu_confirm")
+		_play_sound(boot_, "ui_select")
 		return
 	# Target "none" / enemy items are used on the whole party like Kristal useItem(item, Game.party).
 	_perform_item_use(boot_, _party_base_ids())
@@ -647,16 +648,16 @@ func _update_item_target(boot_ : GameBootstrap, input : InputService) -> void:
 		_item_target_all = false
 		_item_state = ItemState.LIST
 		_set_description(_item_description_for(_selected_item_id()), true)
-		_play_sound(boot_, "snd_menu_switch")
+		_play_sound(boot_, "ui_cancel_small")
 		return
 
 	if not _item_target_all and not _party.is_empty():
 		if input.is_pressed(UtInput.Left):
 			_selected_party = posmod(_selected_party - 1, _party.size())
-			_play_sound(boot_, "snd_menu_switch")
+			_play_sound(boot_, "ui_move")
 		elif input.is_pressed(UtInput.Right):
 			_selected_party = posmod(_selected_party + 1, _party.size())
-			_play_sound(boot_, "snd_menu_switch")
+			_play_sound(boot_, "ui_move")
 
 	if input.is_pressed(UtInput.Confirm):
 		var action : String = _item_action
@@ -699,13 +700,8 @@ func _perform_item_use(boot_ : GameBootstrap, targets : Array[String]) -> void:
 
 func _perform_item_toss(boot_ : GameBootstrap) -> void:
 	var service : DarkInventoryService = _dark_inventory()
-	if service == null:
-		_play_sound(boot_, "snd_menu_cancel")
-		return
-	if service.toss_item(DarkInventoryService.StorageItems, _item_index):
-		_play_sound(boot_, "snd_menu_cancel")
-	else:
-		_play_sound(boot_, "snd_menu_cancel")
+	if service == null or not service.toss_item(DarkInventoryService.StorageItems, _item_index):
+		_play_sound(boot_, "ui_cant_select")
 
 
 func _after_item_list_changed(boot_ : GameBootstrap) -> void:
@@ -752,55 +748,55 @@ func _update_equip(boot_ : GameBootstrap, input : InputService) -> void:
 		EquipState.PARTY:
 			if input.is_pressed(UtInput.Left):
 				_selected_party = posmod(_selected_party - 1, _party.size())
-				_play_sound(boot_, "snd_menu_switch")
+				_play_sound(boot_, "ui_move")
 			elif input.is_pressed(UtInput.Right):
 				_selected_party = posmod(_selected_party + 1, _party.size())
-				_play_sound(boot_, "snd_menu_switch")
+				_play_sound(boot_, "ui_move")
 			elif input.is_pressed(UtInput.Confirm):
 				_equip_state = EquipState.SLOTS
 				_equip_slot = 0
 				_set_description(_equip_description(member, _equip_slot), true)
-				_play_sound(boot_, "snd_menu_confirm")
+				_play_sound(boot_, "ui_select")
 			elif input.is_pressed(UtInput.Cancel):
 				_close_submenu(boot_)
 		EquipState.SLOTS:
 			if input.is_pressed(UtInput.Up) and _equip_slot > 0:
 				_equip_slot -= 1
 				_set_description(_equip_description(member, _equip_slot), true)
-				_play_sound(boot_, "snd_menu_switch")
+				_play_sound(boot_, "ui_move")
 			elif input.is_pressed(UtInput.Down) and _equip_slot < 2:
 				_equip_slot += 1
 				_set_description(_equip_description(member, _equip_slot), true)
-				_play_sound(boot_, "snd_menu_switch")
+				_play_sound(boot_, "ui_move")
 			elif input.is_pressed(UtInput.Confirm):
 				_equip_state = EquipState.ITEMS
 				_equip_index = 0
 				_equip_scroll = 0
 				_set_description(_equip_items_description(member), true)
-				_play_sound(boot_, "snd_menu_confirm")
+				_play_sound(boot_, "ui_select")
 			elif input.is_pressed(UtInput.Cancel):
 				_equip_state = EquipState.PARTY
 				_set_description("", false)
-				_play_sound(boot_, "snd_menu_switch")
+				_play_sound(boot_, "ui_cancel_small")
 		EquipState.ITEMS:
 			var capacity : int = _equip_capacity()
 			if input.is_pressed(UtInput.Up) and _equip_index > 0:
 				_equip_index -= 1
 				_update_equip_scroll(capacity)
 				_set_description(_equip_items_description(member), true)
-				_play_sound(boot_, "snd_menu_switch")
+				_play_sound(boot_, "ui_move")
 			elif input.is_pressed(UtInput.Down) and _equip_index < capacity - 1:
 				_equip_index += 1
 				_update_equip_scroll(capacity)
 				_set_description(_equip_items_description(member), true)
-				_play_sound(boot_, "snd_menu_switch")
+				_play_sound(boot_, "ui_move")
 			elif input.is_pressed(UtInput.Confirm):
 				if _confirm_equip_item(boot_, member):
 					return
 			elif input.is_pressed(UtInput.Cancel):
 				_equip_state = EquipState.SLOTS
 				_set_description(_equip_description(member, _equip_slot), true)
-				_play_sound(boot_, "snd_menu_switch")
+				_play_sound(boot_, "ui_cancel_small")
 
 
 func _equip_capacity() -> int:
@@ -847,17 +843,17 @@ func _confirm_equip_item(boot_ : GameBootstrap, member : Dictionary) -> bool:
 	var selected_id : String = storage.get_at(_equip_index)
 	var base_id : String = String(member.get("base_id", ""))
 	if selected_id.is_empty() and _equip_slot == 0:
-		_play_sound(boot_, "snd_menu_cancel")
+		_play_sound(boot_, "ui_cant_select")
 		return false
 	if not selected_id.is_empty():
 		_apply_reactions(service.get_equip_reactions(selected_id, base_id))
 	if not service.can_equip(_equip_slot, base_id, selected_id):
-		_play_sound(boot_, "snd_menu_cancel")
+		_play_sound(boot_, "ui_cant_select")
 		return false
 	if not service.equip_from_storage(base_id, _equip_slot, _equip_index):
-		_play_sound(boot_, "snd_menu_cancel")
+		_play_sound(boot_, "ui_cant_select")
 		return false
-	_play_sound(boot_, "snd_item_equip")
+	_play_sound(boot_, "equip")
 	_refresh_party()
 	# Keep the selected party member; the equipped list returns to the SLOTS state like Kristal.
 	_equip_state = EquipState.SLOTS
@@ -914,12 +910,12 @@ func _update_power(boot_ : GameBootstrap, input : InputService) -> void:
 		PowerState.PARTY:
 			if input.is_pressed(UtInput.Left):
 				_selected_party = posmod(_selected_party - 1, _party.size())
-				_play_sound(boot_, "snd_menu_switch")
+				_play_sound(boot_, "ui_move")
 			elif input.is_pressed(UtInput.Right):
 				_selected_party = posmod(_selected_party + 1, _party.size())
-				_play_sound(boot_, "snd_menu_switch")
+				_play_sound(boot_, "ui_move")
 			elif input.is_pressed(UtInput.Confirm):
-				_play_sound(boot_, "snd_menu_confirm")
+				_play_sound(boot_, "ui_select")
 				if not spells.is_empty():
 					_power_state = PowerState.SPELLS
 					_power_index = 0
@@ -939,19 +935,19 @@ func _update_power(boot_ : GameBootstrap, input : InputService) -> void:
 				_power_index += 1
 			elif input.is_pressed(UtInput.Confirm):
 				# Deferred: cast the selected overworld spell.
-				_play_sound(boot_, "snd_menu_confirm")
+				_play_sound(boot_, "ui_select")
 				return
 			elif input.is_pressed(UtInput.Cancel):
 				_power_state = PowerState.PARTY
 				_power_scroll = 0
 				_set_description("", false)
-				_play_sound(boot_, "snd_menu_switch")
+				_play_sound(boot_, "ui_cancel_small")
 				return
 
 			if _power_index != old_index:
 				_power_scroll = clampi(_power_scroll, maxi(0, _power_index - (SPELL_LIMIT - 1)), mini(_power_index, maxi(0, spells.size() - SPELL_LIMIT)))
 				_set_description(String(spells[_power_index].description), true)
-				_play_sound(boot_, "snd_menu_switch")
+				_play_sound(boot_, "ui_move")
 
 
 # ---------------------------------------------------------------------------------------
@@ -977,11 +973,11 @@ func _update_config_main(boot_ : GameBootstrap, input : InputService) -> void:
 	if input.is_pressed(UtInput.Up) and _config_index > 0:
 		_config_index -= 1
 		_update_config_scroll()
-		_play_sound(boot_, "snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Down) and _config_index < _config_options.size() - 1:
 		_config_index += 1
 		_update_config_scroll()
-		_play_sound(boot_, "snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Confirm):
 		var option_id : String = String(_config_options[_config_index].id)
 		var settings : SettingsService = boot_.settings
@@ -989,35 +985,35 @@ func _update_config_main(boot_ : GameBootstrap, input : InputService) -> void:
 			"volume":
 				_config_state = ConfigState.VOLUME
 				_volume_noise_timer = 3.0
-				_play_sound(boot_, "snd_menu_confirm")
+				_play_sound(boot_, "ui_select")
 			"controls":
 				_config_state = ConfigState.REBIND
 				_rebind_index = 0
 				_rebinding = false
 				_reset_flash_timer = 0.0
-				_play_sound(boot_, "snd_menu_confirm")
+				_play_sound(boot_, "ui_select")
 			"vfx":
 				if settings != null:
 					settings.toggle_simplify_vfx()
 				_config_options = DarkMenuModel.build_config_options(boot_)
-				_play_sound(boot_, "snd_menu_confirm")
+				_play_sound(boot_, "ui_select")
 			"fullscreen":
 				if settings != null:
 					settings.toggle_fullscreen()
 				_config_options = DarkMenuModel.build_config_options(boot_)
-				_play_sound(boot_, "snd_menu_confirm")
+				_play_sound(boot_, "ui_select")
 			"autorun":
 				if settings != null:
 					settings.toggle_auto_run()
 				_config_options = DarkMenuModel.build_config_options(boot_)
-				_play_sound(boot_, "snd_menu_confirm")
+				_play_sound(boot_, "ui_select")
 			"title":
 				if settings != null:
 					settings.return_to_title()
 			"back":
 				_close_submenu(boot_)
 			_:
-				_play_sound(boot_, "snd_menu_confirm")
+				_play_sound(boot_, "ui_select")
 	elif input.is_pressed(UtInput.Cancel):
 		_close_submenu(boot_)
 
@@ -1030,7 +1026,7 @@ func _update_config_volume(boot_ : GameBootstrap, input : InputService, delta : 
 			boot_.settings.commit_master_volume()
 		_config_state = ConfigState.MAIN
 		_config_options = DarkMenuModel.build_config_options(boot_)
-		_play_sound(boot_, "snd_menu_confirm")
+		_play_sound(boot_, "ui_select")
 		return
 
 	var dt_mult : float = delta * OverworldRules.ReferenceHz
@@ -1042,13 +1038,13 @@ func _update_config_volume(boot_ : GameBootstrap, input : InputService, delta : 
 			boot_.settings.set_master_volume(boot_.settings.master_volume - (2.0 * dt_mult) / 100.0, false)
 			if _volume_noise_timer >= 3.0:
 				_volume_noise_timer -= 3.0
-				_play_sound(boot_, "snd_noise")
+				_play_sound(boot_, "noise")
 			_update_config_volume_option(boot_)
 		elif right and not left:
 			boot_.settings.set_master_volume(boot_.settings.master_volume + (2.0 * dt_mult) / 100.0, false)
 			if _volume_noise_timer >= 3.0:
 				_volume_noise_timer -= 3.0
-				_play_sound(boot_, "snd_noise")
+				_play_sound(boot_, "noise")
 			_update_config_volume_option(boot_)
 	if not left and not right:
 		_volume_noise_timer = 3.0
@@ -1071,29 +1067,29 @@ func _update_config_rebind(boot_ : GameBootstrap, input : InputService, delta : 
 
 	if input.is_pressed(UtInput.Up) and _rebind_index > 0:
 		_rebind_index -= 1
-		_play_sound(boot_, "snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Down) and _rebind_index < REBIND_ROW_COUNT - 1:
 		_rebind_index += 1
-		_play_sound(boot_, "snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Confirm):
 		if _rebind_index < 7:
 			_rebinding = true
-			_play_sound(boot_, "snd_menu_confirm")
+			_play_sound(boot_, "ui_select")
 		elif _rebind_index == 7:
 			if boot_.settings != null:
 				boot_.settings.reset_keybinds()
 			_reset_flash_timer = 10.0
-			_play_sound(boot_, "snd_menu_confirm")
+			_play_sound(boot_, "ui_select")
 		else:
 			_config_state = ConfigState.MAIN
 			_config_index = 1
 			_rebinding = false
-			_play_sound(boot_, "snd_menu_confirm")
+			_play_sound(boot_, "ui_select")
 	elif input.is_pressed(UtInput.Cancel):
 		_config_state = ConfigState.MAIN
 		_config_index = 1
 		_rebinding = false
-		_play_sound(boot_, "snd_menu_switch")
+		_play_sound(boot_, "ui_cancel_small")
 
 
 func _unhandled_input(event : InputEvent) -> void:
@@ -1120,7 +1116,7 @@ func _apply_rebind_key(keycode : int) -> bool:
 		return false
 	if keycode == KEY_ESCAPE:
 		_rebinding = false
-		_play_sound(boot, "snd_menu_cancel")
+		_play_sound(boot, "ui_cant_select")
 		return false
 	var boot_ : GameBootstrap = boot
 	var settings : SettingsService = boot_.settings if boot_ != null else null
@@ -1133,7 +1129,7 @@ func _apply_rebind_key(keycode : int) -> bool:
 		return false
 	var ok : bool = settings.rebind_key(order[_rebind_index], keycode)
 	_rebinding = false
-	_play_sound(boot_, "snd_menu_confirm" if ok else "snd_menu_cancel")
+	_play_sound(boot_, "ui_select" if ok else "ui_cant_select")
 	return ok
 
 

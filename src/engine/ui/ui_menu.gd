@@ -161,7 +161,7 @@ func _on_init() -> void:
 	_rebuild(boot)
 	var boot_ : GameBootstrap = boot
 	if boot_ != null:
-		boot_.audio.play_sound("snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 
 
 func _on_update(_delta : float) -> void:
@@ -276,10 +276,10 @@ func _main_menu(boot_ : GameBootstrap, input : InputService, itemCount : int, ph
 	var last : int = 2 if phoneCount > 0 else 1
 	if input.is_pressed(UtInput.Up) and _choice > 0:
 		_choice -= 1
-		boot_.audio.play_sound("snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Down) and _choice < last:
 		_choice += 1
-		boot_.audio.play_sound("snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Confirm):
 		match _choice:
 			0:
@@ -295,7 +295,7 @@ func _main_menu(boot_ : GameBootstrap, input : InputService, itemCount : int, ph
 			_:
 				return
 
-		boot_.audio.play_sound("snd_menu_confirm")
+		_play_sound(boot_, "ui_select")
 		_rebuild(boot_)
 		return
 	elif input.is_pressed(UtInput.Menu) or input.is_pressed(UtInput.Cancel):
@@ -305,13 +305,13 @@ func _main_menu(boot_ : GameBootstrap, input : InputService, itemCount : int, ph
 func _item_list(boot_ : GameBootstrap, input : InputService, itemCount : int) -> void:
 	if input.is_pressed(UtInput.Up) and _choiceItem > 0:
 		_choiceItem -= 1
-		boot_.audio.play_sound("snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Down) and _choiceItem < itemCount - 1:
 		_choiceItem += 1
-		boot_.audio.play_sound("snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Confirm):
 		_menuState = 2
-		boot_.audio.play_sound("snd_menu_confirm")
+		_play_sound(boot_, "ui_select")
 		_rebuild(boot_)
 	elif input.is_pressed(UtInput.Cancel):
 		_menuState = 0
@@ -321,10 +321,10 @@ func _item_list(boot_ : GameBootstrap, input : InputService, itemCount : int) ->
 func _item_commands(boot_ : GameBootstrap, input : InputService, itemCount : int) -> void:
 	if input.is_pressed(UtInput.Left) and _choiceOperate > 0:
 		_choiceOperate -= 1
-		boot_.audio.play_sound("snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Right) and _choiceOperate < 2:
 		_choiceOperate += 1
-		boot_.audio.play_sound("snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Confirm):
 		# Step_0.gml:79-95: the command closes the menu first (_menu = -1; event_user(0)), then
 		# the item callback runs (it may open a dialog) and the confirm sound plays.
@@ -341,7 +341,7 @@ func _item_commands(boot_ : GameBootstrap, input : InputService, itemCount : int
 				_:
 					items.invoke_item_drop(_choiceItem)
 
-		boot_.audio.play_sound("snd_menu_confirm")
+		_play_sound(boot_, "ui_select")
 	elif input.is_pressed(UtInput.Cancel):
 		_menuState = 1
 		_rebuild(boot_)
@@ -350,20 +350,27 @@ func _item_commands(boot_ : GameBootstrap, input : InputService, itemCount : int
 func _phone_list(boot_ : GameBootstrap, input : InputService, phoneCount : int) -> void:
 	if input.is_pressed(UtInput.Up) and _choicePhone > 0:
 		_choicePhone -= 1
-		boot_.audio.play_sound("snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Down) and _choicePhone < phoneCount - 1:
 		_choicePhone += 1
-		boot_.audio.play_sound("snd_menu_switch")
+		_play_sound(boot_, "ui_move")
 	elif input.is_pressed(UtInput.Confirm):
 		var phones : ItemInventory = boot_.items.get_inventory_phones()
 		if phones != null:
 			phones.invoke_item_use(_choicePhone)
 		_menuState = -1
 		_rebuild(boot_)
-		boot_.audio.play_sound("snd_menu_confirm")
+		_play_sound(boot_, "ui_select")
 	elif input.is_pressed(UtInput.Cancel):
 		_menuState = 0
 		_rebuild(boot_)
+
+
+func _play_sound(boot_ : GameBootstrap, sound_name : String) -> void:
+	if boot_ == null or boot_.audio == null:
+		return
+	var path : String = DrBattleAssets.sound_path(sound_name)
+	boot_.audio.play_sound(path if not path.is_empty() else sound_name)
 
 
 func _rebuild(boot_ : GameBootstrap) -> void:

@@ -298,7 +298,7 @@ func _on_update(delta : float) -> void:
 	if _state == State.SELECT:
 		if input.is_pressed(UtInput.Confirm):
 			if not _is_selection_valid(1):
-				_play("ui_cant_select", "snd_menu_cancel")
+				_play("ui_cant_select")
 			else:
 				_state = State.SWAP
 				_active_list = 2
@@ -308,18 +308,18 @@ func _on_update(delta : float) -> void:
 	elif _state == State.SWAP:
 		if input.is_pressed(UtInput.Confirm):
 			if not _is_selection_valid(2):
-				_play("ui_cant_select", "snd_menu_cancel")
+				_play("ui_cant_select")
 			else:
 				var service : DarkInventoryService = _service()
 				var ok : bool = service != null and service.swap_items(
 					_storage_ids[0], selected_index(1),
 					_storage_ids[1], selected_index(2))
 				if ok:
-					_play("ui_select", "snd_menu_confirm")
+					_play("ui_select")
 					_state = State.SELECT
 					_active_list = 1
 				else:
-					_play("ui_cant_select", "snd_menu_cancel")
+					_play("ui_cant_select")
 		elif input.is_pressed(UtInput.Cancel):
 			_state = State.SELECT
 			_active_list = 1

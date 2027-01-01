@@ -13,6 +13,8 @@ const BgmSlotCount : int = 6
 
 ## Port of the reference sound asset location (<c>sounds/snd_*.wav</c>): every imported sound lives here.
 const AudioRoot : String = "res://assets/audio/"
+## Imported Deltarune/Kristal sounds (ui_move/ui_select/equip/save/...).
+const DrAudioRoot : String = "res://assets/dr/audio/"
 
 ## Bus name used by the music slots when the project defines it (reference has a single default bus).
 const BgmBusName : String = "BGM"
@@ -440,7 +442,7 @@ func has_sound(sound_name : String) -> bool:
 	return load_stream(sound_name) != null
 
 
-## Resolves a logical sound name (e.g. <c>snd_menu_switch</c>, or a full res:// path) to its imported
+## Resolves a logical sound name (e.g. <c>ui_move</c>, <c>snd_save</c>, or a full res:// path) to its imported
 ## stream, caching the result. Missing assets log a warning instead of throwing (asserts are non-fatal).
 func load_stream(sound_name : String) -> AudioStream:
 	if sound_name.is_empty():
@@ -472,7 +474,12 @@ static func _candidate_paths(sound_name : String) -> Array[String]:
 	if lower.ends_with(".wav") or lower.ends_with(".ogg") or lower.ends_with(".mp3"):
 		return [AudioRoot + sound_name]
 
-	return [AudioRoot + sound_name + ".wav", AudioRoot + sound_name + ".ogg"]
+	return [
+		AudioRoot + sound_name + ".wav",
+		AudioRoot + sound_name + ".ogg",
+		DrAudioRoot + sound_name + ".wav",
+		DrAudioRoot + sound_name + ".ogg",
+	]
 
 
 ## Creates a per-playback copy of the stream and applies the loop flag, because the imported assets

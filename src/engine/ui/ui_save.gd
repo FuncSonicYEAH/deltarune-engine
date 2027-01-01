@@ -255,7 +255,8 @@ func _on_update(_delta : float) -> void:
 			_saved_file = 0
 			_state = StateMain
 			_sync_slot()
-			_start_bgm(boot_)
+			if _light_world:
+				_start_bgm(boot_)
 			_redraw()
 		return
 
@@ -282,7 +283,6 @@ func _on_update(_delta : float) -> void:
 
 func _update_main(boot_ : GameBootstrap, input : InputService) -> void:
 	if input.is_pressed(UtInput.Cancel):
-		_play(boot_, "snd_menu_cancel")
 		close()
 		return
 
@@ -294,14 +294,12 @@ func _update_main(boot_ : GameBootstrap, input : InputService) -> void:
 				_selected_x = 1
 		else:
 			_selected_x = 2 if _selected_x == 1 else 1
-		_play(boot_, "snd_menu_switch")
 		_redraw()
 		return
 	if input.is_pressed(UtInput.Up) or input.is_pressed(UtInput.Down):
 		_selected_y = 2 if _selected_y == 1 else 1
 		if _light_world:
 			_selected_x = 1
-		_play(boot_, "snd_menu_switch")
 		_redraw()
 		return
 
@@ -309,12 +307,11 @@ func _update_main(boot_ : GameBootstrap, input : InputService) -> void:
 		if _selected_x == 1 and _selected_y == 1:
 			_enter_save_list(boot_)
 		elif _selected_x == 2 and _selected_y == 1:
-			_play(boot_, "snd_menu_cancel")
 			close()
 		elif _light_world:
 			if _selected_y == 2:
 				_state = StateQuit
-				_play(boot_, "snd_menu_confirm")
+				_play(boot_, "ui_select")
 				_redraw()
 		elif _selected_x == 1 and _selected_y == 2:
 			if can_open_storage(boot_):
@@ -329,7 +326,7 @@ func _enter_save_list(boot_ : GameBootstrap) -> void:
 	_refresh_slot_infos(boot_)
 	_selected_y = _active_slot_row(boot_)
 	_sync_slot()
-	_play(boot_, "snd_menu_confirm")
+	_play(boot_, "ui_select")
 	_redraw()
 
 
@@ -339,7 +336,6 @@ func _open_storage(boot_ : GameBootstrap) -> bool:
 	var storage_menu : DarkStorageMenu = DarkStorageMenu.open(boot_)
 	if storage_menu == null:
 		return false
-	_play(boot_, "snd_menu_confirm")
 	close()
 	return true
 
@@ -347,27 +343,24 @@ func _open_storage(boot_ : GameBootstrap) -> bool:
 func _update_quit(boot_ : GameBootstrap, input : InputService) -> void:
 	if input.is_pressed(UtInput.Left) or input.is_pressed(UtInput.Right):
 		_selected_x = 2 if _selected_x == 1 else 1
-		_play(boot_, "snd_menu_switch")
 		_redraw()
 		return
 	if input.is_pressed(UtInput.Cancel):
 		_state = StateMain
 		_selected_x = 1
 		_selected_y = 2
-		_play(boot_, "snd_menu_cancel")
 		_redraw()
 		return
 	if input.is_pressed(UtInput.Confirm):
 		if _selected_x == 1:
 			_state = StateQuitting
-			_play(boot_, "snd_menu_confirm")
+			_play(boot_, "ui_select")
 			_redraw()
 			_return_to_title()
 		else:
 			_state = StateMain
 			_selected_x = 1
 			_selected_y = 2
-			_play(boot_, "snd_menu_cancel")
 			_redraw()
 
 
@@ -386,32 +379,30 @@ func _update_save(boot_ : GameBootstrap, input : InputService) -> void:
 		_state = StateMain
 		_selected_x = 1
 		_selected_y = 1
-		_play(boot_, "snd_menu_cancel")
+		_play(boot_, "ui_select")
 		_redraw()
 		return
 
 	if input.is_pressed(UtInput.Up) and _selected_y > 1:
 		_selected_y -= 1
 		_sync_slot()
-		_play(boot_, "snd_menu_switch")
 		_redraw()
 		return
 	if input.is_pressed(UtInput.Down) and _selected_y < 4:
 		_selected_y += 1
 		_sync_slot()
-		_play(boot_, "snd_menu_switch")
 		_redraw()
 		return
 
 	if not input.is_pressed(UtInput.Confirm):
 		return
 
+	_play(boot_, "ui_select")
 	# Confirm on Return goes back to MAIN.
 	if _selected_y == 4:
 		_state = StateMain
 		_selected_x = 1
 		_selected_y = 1
-		_play(boot_, "snd_menu_confirm")
 		_redraw()
 		return
 
@@ -422,11 +413,9 @@ func _update_save(boot_ : GameBootstrap, input : InputService) -> void:
 	if _selected_y != active_index + 1 and boot_.save.has_save(target_key):
 		_state = StateOverwrite
 		_selected_x = 1
-		_play(boot_, "snd_menu_confirm")
 		_redraw()
 		return
 
-	_play(boot_, "snd_menu_confirm")
 	save_slot(boot_, target_key)
 
 
@@ -434,24 +423,20 @@ func _update_overwrite(boot_ : GameBootstrap, input : InputService) -> void:
 	if input.is_pressed(UtInput.Cancel):
 		_state = StateSave
 		_selected_x = 1
-		_play(boot_, "snd_menu_cancel")
 		_redraw()
 		return
 
 	if input.is_pressed(UtInput.Left) or input.is_pressed(UtInput.Right):
 		_selected_x = 2 if _selected_x == 1 else 1
-		_play(boot_, "snd_menu_switch")
 		_redraw()
 		return
 
 	if input.is_pressed(UtInput.Confirm):
 		if _selected_x == 1:
-			_play(boot_, "snd_menu_confirm")
 			save_slot(boot_, SaveService.slot_key(_selected_y - 1))
 		else:
 			_state = StateSave
 			_selected_x = 1
-			_play(boot_, "snd_menu_cancel")
 			_redraw()
 
 
@@ -483,7 +468,7 @@ func save_slot(boot_ : GameBootstrap = null, target_slot : String = "") -> bool:
 	_selected_y = _saved_file
 	_selected_x = 1
 	_state = StateSaved
-	_play(boot_, "snd_save")
+	_play(boot_, "save")
 	_refresh_slot_infos(boot_)
 	_redraw()
 	saved.emit()
@@ -761,7 +746,8 @@ func _tr(boot_ : GameBootstrap, key : String, fallback : String) -> String:
 
 func _play(boot_ : GameBootstrap, sound_name : String) -> void:
 	if boot_ != null and boot_.audio != null:
-		boot_.audio.play_sound(sound_name)
+		var path : String = DrBattleAssets.sound_path(sound_name)
+		boot_.audio.play_sound(path if not path.is_empty() else sound_name)
 
 
 func _start_bgm(boot_ : GameBootstrap) -> void:

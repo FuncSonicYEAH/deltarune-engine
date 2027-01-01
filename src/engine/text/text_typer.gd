@@ -501,7 +501,7 @@ func _handle_input() -> void:
 
 	if (_choice == 0 and input_service.is_pressed(UtInput.Right)) or (_choice == 1 and input_service.is_pressed(UtInput.Left)):
 		_choice = 1 - _choice
-		_play_sound_name("snd_menu_switch")
+		_play_sound_name("ui_move")
 
 	if not input_service.is_pressed(UtInput.Confirm):
 		return
@@ -516,7 +516,7 @@ func _handle_input() -> void:
 		GameBootstrap.instance.player.set_text_typer_choice(confirmed)
 	OverworldBridge.temp_set(Flags.TempTextTyperChoice, float(confirmed))
 	_choice = -1
-	_play_sound_name("snd_menu_confirm")
+	_play_sound_name("ui_select")
 	choice_confirmed.emit(confirmed)
 
 
@@ -1588,7 +1588,8 @@ func _play_voice() -> void:
 
 func _play_sound_name(sound_name : String) -> void:
 	if GameBootstrap.instance != null and GameBootstrap.instance.audio != null:
-		GameBootstrap.instance.audio.play_sound(sound_name)
+		var path : String = DrBattleAssets.sound_path(sound_name)
+		GameBootstrap.instance.audio.play_sound(path if not path.is_empty() else sound_name)
 
 
 # ------------------------------------------------------------- drawing

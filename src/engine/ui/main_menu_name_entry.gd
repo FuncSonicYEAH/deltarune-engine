@@ -203,10 +203,10 @@ func _on_update(delta : float) -> void:
 func _update_keyboard(input : InputService) -> void:
 	if input.is_pressed(UtInput.Cancel):
 		if name_text.is_empty():
-			_play("snd_menu_cancel")
+			_play("ui_cancel")
 			closed_emit_cancel()
 		else:
-			_play("snd_menu_cancel")
+			_play("ui_cancel")
 			erase_character()
 		return
 	if input.is_pressed(UtInput.Confirm):
@@ -220,7 +220,7 @@ func _update_keyboard(input : InputService) -> void:
 		if moved.x != selected_x or moved.y != selected_y:
 			selected_x = moved.x
 			selected_y = moved.y
-			_play("snd_menu_switch")
+			_play("ui_move")
 
 
 func _select_keyboard_key() -> void:
@@ -234,16 +234,16 @@ func _select_keyboard_key() -> void:
 	if bool(cell.get("hidden", false)):
 		return
 	if key == "BACK":
-		_play("snd_menu_cancel")
+		_play("ui_cancel")
 		erase_character()
 		return
 	if key == "END":
 		if not name_text.is_empty():
-			_play("snd_menu_confirm")
+			_play("ui_select")
 			enter_confirm()
 		return
 	if name_text.length() < Limit:
-		_play("snd_menu_confirm")
+		_play("ui_select")
 		name_text += key
 
 
@@ -253,14 +253,14 @@ func _update_confirm(input : InputService) -> void:
 		var moved : Vector2i = _moved_selection(_confirm_cells, confirm_x, 1, dx, 0, false, false)
 		if moved.x != confirm_x:
 			confirm_x = moved.x
-			_play("snd_menu_switch")
+			_play("ui_move")
 	if not input.is_pressed(UtInput.Confirm):
 		return
 	if confirm_x == 1:
-		_play("snd_menu_cancel")
+		_play("ui_cancel")
 		back_to_keyboard()
 	elif confirm_x == 4:
-		_play("snd_menu_confirm")
+		_play("ui_select")
 		closed_emit_confirm()
 
 
@@ -530,4 +530,5 @@ func _ensure_assets() -> void:
 
 func _play(sound_name : String) -> void:
 	if boot != null and boot.audio != null:
-		boot.audio.play_sound(sound_name)
+		var path : String = DrBattleAssets.sound_path(sound_name)
+		boot.audio.play_sound(path if not path.is_empty() else sound_name)
