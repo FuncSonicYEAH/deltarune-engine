@@ -10,7 +10,7 @@ extends SceneTree
 ## line breaks. Also spot-checks the repaired item strings.
 
 const LOCALE_FILES : Array[String] = [
-	"battle.json", "ui.json", "item.json", "menu.json", "font.json",
+	"battle.json", "ui.json", "item.json", "menu.json", "font.json", "shop.json",
 ]
 const LOCALE_PATH : String = "res://assets/locale/english/string/"
 
@@ -24,7 +24,7 @@ const TEXTTYPER_COMMANDS : Array[String] = [
 	"define", "undefine", "insert", "choice", "if", "effect", "depth", "gui",
 	"skip_space", "face", "face_emotion", "face_link", "face_unlink",
 	"char_link", "char_unlink", "char_dir", "char_move", "char_player_moveable",
-	"sprite", "script", "sound",
+	"sprite", "script", "sound", "emote",
 ]
 
 var _failures : Array[String] = []
@@ -164,7 +164,7 @@ func _is_supported_bracket_text(body : String) -> bool:
 
 ## The direct dark-menu / battle-menu renderers draw explicit newlines; TextTyper markup uses &.
 func _allows_explicit_newline(key : String) -> bool:
-	if key.begins_with("dark.item.") and (key.ends_with(".description") or key.ends_with(".effect")):
+	if key.begins_with("dark.item.") and (key.ends_with(".description") or key.ends_with(".effect") or key.ends_with(".shop")):
 		return true
 	if key.begins_with("battle.spell.") and (key.ends_with(".description") or key.ends_with(".effect")):
 		return true
@@ -190,6 +190,9 @@ func _check_language_keys() -> void:
 		"ui.gameover.world_ended",
 		"ui.save.return_to_title", "ui.save.quit_prompt", "ui.save.yes", "ui.save.no",
 		"ui.storage.pocket", "ui.storage.page", "ui.storage.empty",
+		"shop.currency", "shop.menu.buy", "shop.menu.sell", "shop.menu.talk",
+		"shop.menu.exit", "shop.seam.encounter", "shop.seam.buy_confirmation",
+		"shop.seam.talk_about", "shop.seam.about.1",
 	]:
 		_check(lang.is_string_exists(required), "required locale key missing: " + required)
 

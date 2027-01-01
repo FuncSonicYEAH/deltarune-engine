@@ -52,7 +52,10 @@ var battle_heal_amounts : Dictionary = {}
 var result_item : String = ""
 var tp_amount : int = 0
 var price : int = 0
+var buy_price : int = -1
+var sell_price : int = -1
 var can_sell : bool = true
+var shop_no_type : bool = false
 var bonuses : Dictionary = {}
 var can_equip : Dictionary = {}
 var reactions : Dictionary = {}
@@ -91,7 +94,10 @@ func apply_data(data : Dictionary) -> void:
 	result_item = String(data.get("result_item", ""))
 	tp_amount = int(data.get("tp_amount", 0))
 	price = int(data.get("price", 0))
+	buy_price = int(data.get("buy_price", -1))
+	sell_price = int(data.get("sell_price", -1))
 	can_sell = bool(data.get("can_sell", true))
+	shop_no_type = bool(data.get("shop_no_type", false))
 	bonuses = _copy_dictionary(data.get("bonuses", {}))
 	can_equip = _copy_dictionary(data.get("can_equip", {}))
 	reactions = _copy_dictionary(data.get("reactions", {}))
@@ -142,6 +148,18 @@ func get_description() -> String:
 	if not description_key.is_empty():
 		return LangService.translate(description_key, description)
 	return description
+
+
+## Kristal Item:getShopDescription(): type name + "\n" + shop description, unless the item
+## explicitly overrides (cd_bagel sets shop_no_type).
+func get_shop_description() -> String:
+	var key : String = "dark.item." + item_id + ".shop"
+	var shop_text : String = LangService.translate(key, "")
+	if shop_text.is_empty():
+		shop_text = get_description()
+	if shop_no_type:
+		return shop_text
+	return get_type_name() + "\n" + shop_text
 
 
 func get_battle_description() -> String:
@@ -205,6 +223,22 @@ func get_stat_bonuses(_base_id : String = "") -> Dictionary:
 
 func get_stat_bonus(stat : String, base_id : String = "") -> int:
 	return int(get_stat_bonuses(base_id).get(stat, 0))
+
+
+func get_buy_price() -> int:
+	return maxi(0, buy_price if buy_price >= 0 else price)
+
+
+func get_sell_price() -> int:
+	if sell_price >= 0:
+		return sell_price
+	if price <= 0:
+		return 0
+	return int(ceili(float(price) / 2.0))
+
+
+func is_sellable() -> bool:
+	return can_sell
 
 
 func get_world_heal_amount(base_id : String) -> int:

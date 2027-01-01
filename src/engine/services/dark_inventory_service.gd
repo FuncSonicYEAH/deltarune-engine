@@ -189,6 +189,19 @@ func _valid_id_set() -> Dictionary:
 
 func _register_default_items() -> void:
 	# Consumables (data/items/items/*.lua).
+	register_item_data("cd_bagel", {
+		"name_key": "dark.item.cd_bagel.name",
+		"type": DarkItemDef.TYPE_ITEM,
+		"effect_key": "dark.item.cd_bagel.effect",
+		"description_key": "dark.item.cd_bagel.description",
+		"heal_amount": 80,
+		"target": DarkItemDef.TARGET_ALLY,
+		"usable_in": DarkItemDef.USE_ALL,
+		"price": 100,
+		"behavior": DarkItemDef.BEHAVIOR_HEAL,
+		"shop_no_type": true,
+		"reactions": {},
+	})
 	register_item_data("darkburger", {
 		"name_key": "dark.item.darkburger.name",
 		"type": DarkItemDef.TYPE_ITEM,
@@ -457,6 +470,36 @@ func get_storage_ids(storage_id : String) -> Array[String]:
 func get_storage_count(storage_id : String) -> int:
 	var storage : DarkInventoryStorage = get_storage(storage_id)
 	return storage.get_count() if storage != null else 0
+
+
+## Kristal Inventory:getItemCount(storage, allow_fallback): items in a storage, optionally
+## including its fallback storage. Passing null (default) follows storage_enabled.
+func get_item_count(storage_id : String, allow_fallback : Variant = null) -> int:
+	var storage : DarkInventoryStorage = get_storage(storage_id)
+	if storage == null:
+		return 0
+	var use_fallback : bool = is_storage_enabled() if allow_fallback == null else bool(allow_fallback)
+	var count : int = storage.get_count()
+	if use_fallback and not storage.fallback.is_empty():
+		count += get_item_count(storage.fallback, true)
+	return count
+
+
+## Kristal Inventory:getFreeSpace(storage, allow_fallback). Null (default) follows storage_enabled.
+func get_free_space(storage_id : String, allow_fallback : Variant = null) -> int:
+	var storage : DarkInventoryStorage = get_storage(storage_id)
+	if storage == null:
+		return 0
+	var use_fallback : bool = is_storage_enabled() if allow_fallback == null else bool(allow_fallback)
+	var free : int = maxi(0, storage.capacity - storage.get_count())
+	if use_fallback and not storage.fallback.is_empty():
+		free += get_free_space(storage.fallback, true)
+	return free
+
+
+## Kristal Inventory:isFull(storage, allow_fallback). Null (default) follows storage_enabled.
+func is_storage_full(storage_id : String, allow_fallback : Variant = null) -> bool:
+	return get_free_space(storage_id, allow_fallback) <= 0
 
 
 func get_item_at(storage_id : String, index : int) -> String:

@@ -1090,6 +1090,9 @@ func _execute_command() -> void:
 		"script":
 			custom_command.emit(self, command, _tokens)
 
+		"emote":
+			custom_command.emit(self, command, _tokens)
+
 		"sound":
 			if _tokens.size() > 1 and _tokens[1] is String:
 				_play_sound_name(_tokens[1])

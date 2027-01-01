@@ -139,5 +139,13 @@
 	"dark.dialog.tension.0": "* (You felt tense.)",
 	"dark.dialog.tension.1": "* (... try using it in battle.)",
 	"dark.inventory.give.success": "* ({color_text `yellow`}%s{color_text `white`} was added to your&{color_text `yellow`}%s{color_text `white`}.)",
-	"dark.inventory.give.full": "* (You have too many {color_text `yellow`}%s{color_text `white`}&to take {color_text `yellow`}%s{color_text `white`}.)"
+	"dark.inventory.give.full": "* (You have too many {color_text `yellow`}%s{color_text `white`}&to take {color_text `yellow`}%s{color_text `white`}.)",
+	"dark.item.cd_bagel.name": "CD Bagel",
+	"dark.item.cd_bagel.description": "A bagel with a reflective inside.\nMakes music with each bite. +80HP",
+	"dark.item.cd_bagel.effect": "Heals\n80 HP",
+	"dark.item.cd_bagel.shop": "Musical food\nwith a\ncrunch\nHeals 80HP",
+	"dark.item.darkburger.shop": "Mysterious\nhamburger\nheals 70HP",
+	"dark.item.dark_candy.shop": "Star-shape\ncandy that\nheals 40HP",
+	"dark.item.amber_card.shop": "Defensive\ncharm",
+	"dark.item.spookysword.shop": "Black-and\norange"
 }
