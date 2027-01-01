@@ -10,7 +10,7 @@ extends SceneTree
 ## - save-point overworld snapshot (party ids, marker, scene, world mode) through UiSave
 ## - interact door to room_dark_demo_inner.tscn and back with marker arrivals/followers
 ## - loading slot 0 restores the saved party/player/chest state at the save point marker
-## Main flow (boot -> logo -> menu) is untouched.
+## Main flow (boot -> chapter select -> menu) is untouched.
 
 const ROOM_MAIN : String = "res://src/game/rooms/room_dark_demo.tscn"
 const ROOM_INNER : String = "res://src/game/rooms/room_dark_demo_inner.tscn"
@@ -239,7 +239,7 @@ func _remove_dir_recursive(path : String) -> void:
 
 func _check_project_flow_untouched() -> void:
 	_check(String(ProjectSettings.get_setting("application/run/main_scene", "")) == "res://src/game/scenes/boot.tscn",
-		"project main scene should remain boot.tscn (logo/menu flow untouched)")
+		"project main scene should remain boot.tscn (chapter-select/menu flow untouched)")
 	_check(ResourceLoader.exists(ROOM_MAIN) and ResourceLoader.exists(ROOM_INNER),
 		"both demo room scenes should be runnable standalone scenes")
 	var main_packed : PackedScene = load(ROOM_MAIN) as PackedScene

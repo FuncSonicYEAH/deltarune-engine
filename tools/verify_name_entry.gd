@@ -2,12 +2,13 @@ extends SceneTree
 ## Acceptance checks for the DR original FileNamer name-entry screen and MainMenuRoom fades.
 ## Covers the GONER title, 3-row GonerKeyboard grid, name limit, BACK/END, confirm NO/YES,
 ## heart cursor easing, name preview zoom, cancellation, and fade-in/out transitions between
-## file select, name entry, and the logo room.
+## file select, name entry, and the chapter-select room (room_logo has been removed).
 ##
 ## Run: godot --headless --path . --script res://tools/verify_name_entry.gd
 
 const ROOM_MENU : String = "res://src/game/rooms/room_menu.tscn"
-const ROOM_LOGO : String = "res://src/game/rooms/room_logo.tscn"
+const ROOM_CHAPTER_SELECT : String = "res://src/game/rooms/room_chapter_select.tscn"
+const REMOVED_ROOM_LOGO : String = "res://src/game/rooms/room_logo.tscn"
 const ROOM_FIXTURE : String = "res://tools/fixtures/m4_room_a.tscn"
 const TEST_SAVE_DIR : String = "name_entry_verify_saves"
 
@@ -353,17 +354,34 @@ func _check_room_fades_and_name_flow() -> void:
 		and room.file_select.is_open and room.file_select.selected_y == 1
 		and room.file_select.input_enabled,
 		"cancelling the name screen should fade back to file select on the chosen empty file")
-	# Back from the root file select fades out and returns to the logo room.
-	await _ui_tap(UtInput.Cancel)
+	# Back text row on the root file select fades out and returns to the chapter-select room.
+	_check(not ResourceLoader.exists(REMOVED_ROOM_LOGO),
+		"room_logo scene should be deleted")
+	_check(Boot.FirstRoom == ROOM_CHAPTER_SELECT
+		and GameBootstrap.FirstScenePath == ROOM_CHAPTER_SELECT
+		and MainMenuRoom.ChapterSelectScene == ROOM_CHAPTER_SELECT,
+		"boot, F2 restart and file-select Back should target room_chapter_select")
+	await _ui_tap(UtInput.Down)
+	await _ui_tap(UtInput.Down)
+	await _ui_tap(UtInput.Down)
+	await _ui_tap(UtInput.Right)
+	await _ui_tap(UtInput.Right)
+	_check(room.file_select != null and room.file_select.selected_y == 4
+		and room.file_select.selected_x == 3,
+		"Down x3 + Right x2 should select the Back text on the file-select bottom row")
+	await _ui_tap(UtInput.Confirm)
 	_check(room.is_fading() and room.fade_target == 1.0,
-		"Back from file select should begin a fade-out")
-	for _i : int in range(180):
+		"Confirm on Back should begin a fade-out")
+	for _i : int in range(240):
 		await _ticks(1)
 		var scene : Node = current_scene
-		if scene != null and scene.scene_file_path == ROOM_LOGO:
+		if scene != null and scene.scene_file_path == ROOM_CHAPTER_SELECT:
 			break
-	_check(current_scene != null and current_scene.scene_file_path == ROOM_LOGO,
-		"faded-out file select Back should return to the logo room")
+	_check(current_scene != null and current_scene.scene_file_path == ROOM_CHAPTER_SELECT,
+		"faded-out file-select Back should enter the chapter-select room")
+	_check(current_scene is ChapterSelectRoom and _boot.world.ui_layer.get_node_or_null("DrChapterSelect") != null,
+		"chapter-select room should open DrChapterSelect after file-select Back")
+	await _ticks(3)
 
 	# Return to the menu, choose Start, finish naming: only brighten to white (no UI fade-out).
 	await _change_room(ROOM_MENU)

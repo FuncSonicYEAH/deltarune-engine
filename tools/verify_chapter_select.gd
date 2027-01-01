@@ -133,6 +133,12 @@ func _change_room(scene_path : String) -> MapRoom:
 func _check_static_contract() -> void:
 	_check(ResourceLoader.exists(ROOM_CHAPTER_SELECT),
 		"room_chapter_select scene should exist")
+	_check(not ResourceLoader.exists("res://src/game/rooms/room_logo.tscn"),
+		"room_logo scene should be deleted")
+	_check(Boot.FirstRoom == ROOM_CHAPTER_SELECT
+		and GameBootstrap.FirstScenePath == ROOM_CHAPTER_SELECT
+		and MainMenuRoom.ChapterSelectScene == ROOM_CHAPTER_SELECT,
+		"boot, F2 restart and file-select Back should use the chapter-select room")
 	_check(ResourceLoader.exists("res://assets/dr/audio/ui_spooky_action.wav"),
 		"chapter transition default sound ui_spooky_action.wav should be imported")
 	_check(_approx(DrChapterTransition.CLOCK_SPEED, 0.7)

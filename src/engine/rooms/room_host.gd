@@ -14,7 +14,7 @@ func _ready() -> void:
 	room = RoomLoader.populate(self, room_name)
 
 	# The camera clamps to the room rectangle; rooms smaller than the 640x480 default
-	# (room_logo / room_menu / room_area_0 / room_shop are 320x240, room_settings 1024x768)
+	# (room_menu / room_area_0 / room_shop are 320x240, room_settings 1024x768)
 	# must report their manifest size through RoomExtensions.size().
 	if room != null:
 		set_meta("room_size", Vector2(room.width, room.height))

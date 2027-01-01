@@ -54,6 +54,8 @@ var world : World = null
 
 ## Scene of the title/main menu for the settings "Return to Title" action.
 const TitleScenePath : String = "res://src/game/rooms/room_menu.tscn"
+## First room of the boot / F2 restart flow (chapter select; room_logo was removed).
+const FirstScenePath : String = "res://src/game/rooms/room_chapter_select.tscn"
 
 ## Seconds since the bootstrap started (reference world _time / 60).
 var game_time : float = 0.0
@@ -173,10 +175,10 @@ func reset() -> void:
 
 ## Reference <c>game_restart()</c> (objects/world/Step_0.gml F2): global services are rebuilt from
 ## scratch (saves stay on disk, just like GameMaker's game_restart) and the flow starts again at the
-## first room of room_init -> room_logo.
+## chapter-select room.
 func restart() -> void:
 	reset()
-	get_tree().change_scene_to_file("res://src/game/rooms/room_logo.tscn")
+	get_tree().change_scene_to_file(FirstScenePath)
 
 
 ## Settings "Return to Title": resets the session (reloading persisted global settings/saves) and

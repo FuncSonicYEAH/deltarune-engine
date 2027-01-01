@@ -5,7 +5,7 @@ extends Node2D
 ## target, so those live here.
 
 ## Reference room name, e.g. "room_area_0"; stored in saves and used for battle-return checks.
-@export var room_name : String = "room_logo"
+@export var room_name : String = "room_chapter_select"
 
 
 ## The node the World camera should follow in this room (null = fixed centre camera).

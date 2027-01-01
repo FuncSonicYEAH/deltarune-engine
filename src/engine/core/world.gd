@@ -348,7 +348,7 @@ func reset() -> void:
 	# game_restart() (F2) rebuilds the whole game: UI screens (ui_menu, ui_dialog, ui_box,
 	# ui_save, the dialog presenter, legacy UI overlays) live under the
 	# persistent UiLayer in this port, so they must be destroyed here or they survive the
-	# restart and stay drawn over room_logo. ClosedCaptions is a persistent World child and
+	# restart and stay drawn over the first room. ClosedCaptions is a persistent World child and
 	# is only cleared.
 	if ui_layer != null:
 		for child : Node in ui_layer.get_children():

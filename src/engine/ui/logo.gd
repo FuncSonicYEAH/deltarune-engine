@@ -2,7 +2,7 @@ class_name Logo
 extends UiScreen
 ## Port of objects/logo (Create_0, Alarm_0, Alarm_1, Step_0, Draw_64): the boot logo that
 ## waits 200 frames before showing the "[PRESS Z OR ENTER]" hint and advances to the menu room on
-## Confirm. Reference room_goto_next() is NextRoomScene (room_logo -> room_menu).
+## Confirm. Reference room_goto_next() is NextRoomScene (room_menu).
 
 ## Reference room_goto_next() destination (room order: init, logo, menu, ...).
 const NextRoomScene : String = "res://src/game/rooms/room_menu.tscn"

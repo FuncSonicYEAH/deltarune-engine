@@ -48,7 +48,7 @@ signal new_game_requested(slot: String)
 ## fades out first and then calls perform_load(index).
 signal load_requested(index: int)
 ## Emitted instead of close() when root Back/Cancel is pressed and close_on_cancel is false
-## (the standalone main-menu room can then return to the logo or similar).
+## (the standalone main-menu room then returns to the chapter-select room).
 signal back_requested
 ## Emitted by the Settings bottom-row entry; MainMenuRoom opens the dedicated SettingsMenu and
 ## pauses file-select input until that screen closes.

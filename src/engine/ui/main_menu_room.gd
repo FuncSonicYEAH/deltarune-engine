@@ -2,12 +2,13 @@ class_name MainMenuRoom
 extends MapRoom
 ## Standalone main-menu room: the original DR file select is the only main menu screen, with the
 ## DR FileNamer name-entry screen after choosing Start on an empty file. A black overlay fades
-## the room in from the logo and fades out for Back/load transitions. File-select <-> name-entry
-## transitions fade only the foreground UI (background stays visible), and confirming a name
-## brightens the whole screen to white without fading the name screen out first.
+## the room in and fades out for Back/load transitions. Back returns to the chapter-select room.
+## File-select <-> name-entry transitions fade only the foreground UI (background stays visible),
+## and confirming a name brightens the whole screen to white without fading the name screen out.
 
 const RoomNameText : String = "room_menu"
-const LogoScene : String = "res://src/game/rooms/room_logo.tscn"
+## Back from the root file select returns to the chapter-select room.
+const ChapterSelectScene : String = "res://src/game/rooms/room_chapter_select.tscn"
 ## Default room entered by a newly created save (reference room_goto_next from room_menu).
 const DefaultNewGameScene : String = "res://src/game/rooms/room_area_0.tscn"
 const FadeInSpeed : float = 2.4      ## black overlay alpha per second (0.08 * 30 Hz)
@@ -245,7 +246,7 @@ func _on_back_requested() -> void:
 		file_select = null
 		var boot : GameBootstrap = GameBootstrap.instance
 		if boot != null and boot.world != null:
-			boot.world.change_room(LogoScene)
+			boot.world.change_room(ChapterSelectScene)
 	)
 
 
