@@ -7,6 +7,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script res://tools/verify_name_entry.gd
 
 const ROOM_MENU : String = "res://src/game/rooms/room_menu.tscn"
+const ROOM_DARK_DEMO : String = "res://src/game/rooms/room_dark_demo.tscn"
 const ROOM_CHAPTER_SELECT : String = "res://src/game/rooms/room_chapter_select.tscn"
 const REMOVED_ROOM_LOGO : String = "res://src/game/rooms/room_logo.tscn"
 const ROOM_FIXTURE : String = "res://tools/fixtures/m4_room_a.tscn"
@@ -401,8 +402,8 @@ func _check_room_fades_and_name_flow() -> void:
 		return
 	await _wait_room_fade(room)
 	_check(MainMenuRoom.DefaultNewGameScene == Menu.FirstRoomScene
-		and room.new_game_scene_path == Menu.FirstRoomScene,
-		"room_menu should expose the default room_area_0 new-game destination")
+		and room.new_game_scene_path == ROOM_DARK_DEMO,
+		"room_menu should configure room_dark_demo as the new-game destination with room_area_0 as fallback")
 	room.set_new_game_scene_path("")
 	_check(room.new_game_scene_path == Menu.FirstRoomScene,
 		"an empty new-game scene path should fall back to room_area_0")
