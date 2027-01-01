@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="OverworldActorDef" format=3 uid="uid://b4aoq5jo3p5dt"]
+
+[ext_resource type="Script" uid="uid://cn0hdwt4ceygs" path="res://src/engine/overworld/overworld_actor_def.gd" id="1_ptjjg"]
+[ext_resource type="SpriteFrames" uid="uid://btk6j1ianchb2" path="res://assets/dr/sprites/party/ralsei/dark_ch1/walk_frames.tres" id="2_psh27"]
+
+[resource]
+script = ExtResource("1_ptjjg")
+id = &"ralsei_dark_ch1"
+display_name = "Ralsei"
+walk_frames = ExtResource("2_psh27")
+body_size = Vector2(23, 43)
+hitbox_offset = Vector2(2, 31)
+hitbox_size = Vector2(19, 14)
+portrait_path = "face/ralsei_hat"
+portrait_offset = Vector2(-15, -10)
+default_face = "neutral"

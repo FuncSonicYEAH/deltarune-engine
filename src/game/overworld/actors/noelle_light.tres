@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="OverworldActorDef" format=3 uid="uid://ddh4t5s5akgbc"]
+
+[ext_resource type="Script" uid="uid://cn0hdwt4ceygs" path="res://src/engine/overworld/overworld_actor_def.gd" id="1_bomjr"]
+[ext_resource type="SpriteFrames" uid="uid://djupsfvl0csu1" path="res://assets/dr/sprites/party/noelle/light/walk_frames.tres" id="2_03eic"]
+
+[resource]
+script = ExtResource("1_bomjr")
+id = &"noelle_light"
+display_name = "Noelle"
+walk_frames = ExtResource("2_03eic")
+body_size = Vector2(23, 46)
+hitbox_offset = Vector2(2, 33)
+hitbox_size = Vector2(19, 14)
+portrait_path = "face/noelle"
+portrait_offset = Vector2(-19, -20)
+default_face = "smile"

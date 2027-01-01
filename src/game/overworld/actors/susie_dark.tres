@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="OverworldActorDef" format=3 uid="uid://cqwdcu2vtpuit"]
+
+[ext_resource type="Script" uid="uid://cn0hdwt4ceygs" path="res://src/engine/overworld/overworld_actor_def.gd" id="1_c76yr"]
+[ext_resource type="SpriteFrames" uid="uid://dvijpm4p0pylw" path="res://assets/dr/sprites/party/susie/dark/walk_frames.tres" id="2_owgy6"]
+
+[resource]
+script = ExtResource("1_c76yr")
+id = &"susie_dark"
+display_name = "Susie"
+walk_frames = ExtResource("2_owgy6")
+body_size = Vector2(25, 43)
+hitbox_offset = Vector2(3, 31)
+hitbox_size = Vector2(19, 14)
+portrait_path = "face/susie"
+portrait_offset = Vector2(-5, 0)
+default_face = "neutral"

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/engine/overworld/overworld_bullet_emitter.gd" id="1_emitter"]
+
+[node name="OverworldBulletEmitter" type="Node2D"]
+script = ExtResource("1_emitter")

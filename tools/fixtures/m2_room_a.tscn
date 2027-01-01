@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://rrek7hb5ds51"]
+
+[ext_resource type="Script" path="res://src/engine/overworld/overworld_room.gd" id="1_bow3r"]
+[ext_resource type="PackedScene" path="res://src/engine/overworld/scenes/char_player.tscn" id="2_u1og4"]
+[ext_resource type="PackedScene" path="res://src/engine/overworld/scenes/room_marker.tscn" id="3_4mrnt"]
+[ext_resource type="PackedScene" path="res://src/engine/overworld/scenes/warp_event.tscn" id="4_elyj2"]
+
+[node name="M2RoomA" type="Node2D" unique_id=2127936751]
+script = ExtResource("1_bow3r")
+room_size = Vector2(640, 480)
+room_name = "m2_room_a"
+
+[node name="char_player" parent="." unique_id=1675322798 instance=ExtResource("2_u1og4")]
+position = Vector2(160, 160)
+
+[node name="spawn" parent="." unique_id=1741007023 instance=ExtResource("3_4mrnt")]
+position = Vector2(160, 160)
+
+[node name="warp_to_b" parent="." unique_id=195756719 instance=ExtResource("4_elyj2")]
+position = Vector2(190, 150)
+target_scene = "res://tools/fixtures/m2_room_b.tscn"
+target_marker = "entry"
+exit_sound = "res://assets/dr/audio/dooropen.wav"
+exit_delay = 0.05

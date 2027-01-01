@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://blevgvh20camp"]
+
+[ext_resource type="Script" path="res://src/engine/overworld/sign_event.gd" id="1_ip4kv"]
+
+[node name="SignEvent" type="Node2D" unique_id=200665577]
+script = ExtResource("1_ip4kv")

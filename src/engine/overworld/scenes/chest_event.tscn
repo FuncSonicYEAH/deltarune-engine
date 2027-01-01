@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://b36e2dgwtlh77"]
+
+[ext_resource type="Script" path="res://src/engine/overworld/chest_event.gd" id="1_jb47h"]
+
+[node name="ChestEvent" type="Node2D" unique_id=1449947011]
+script = ExtResource("1_jb47h")
+interact_size = Vector2(20, 16)
+interact_offset = Vector2(0, -9)

@@ -1,0 +1,89 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://djupsfvl0csu1"]
+
+[ext_resource type="Texture2D" uid="uid://b8eenlmu7ggqv" path="res://assets/dr/sprites/party/noelle/light/walk/down_1.png" id="1_6huo3"]
+[ext_resource type="Texture2D" uid="uid://cbr22iui3qari" path="res://assets/dr/sprites/party/noelle/light/walk/down_2.png" id="2_1h8xp"]
+[ext_resource type="Texture2D" uid="uid://cgeaoefv2mq42" path="res://assets/dr/sprites/party/noelle/light/walk/down_3.png" id="3_ewywd"]
+[ext_resource type="Texture2D" uid="uid://dwgln7l3i1vnb" path="res://assets/dr/sprites/party/noelle/light/walk/down_4.png" id="4_wrj4a"]
+[ext_resource type="Texture2D" uid="uid://c3tcs7b0gpy24" path="res://assets/dr/sprites/party/noelle/light/walk/left_1.png" id="5_rbg4e"]
+[ext_resource type="Texture2D" uid="uid://d12hoqnuqxnyk" path="res://assets/dr/sprites/party/noelle/light/walk/left_2.png" id="6_6uk7h"]
+[ext_resource type="Texture2D" uid="uid://cay3d0fqkvwcp" path="res://assets/dr/sprites/party/noelle/light/walk/left_3.png" id="7_exnj4"]
+[ext_resource type="Texture2D" uid="uid://b0oqjg0t1yis6" path="res://assets/dr/sprites/party/noelle/light/walk/left_4.png" id="8_i8l81"]
+[ext_resource type="Texture2D" uid="uid://bolo6j73hktkn" path="res://assets/dr/sprites/party/noelle/light/walk/right_1.png" id="9_q8lx4"]
+[ext_resource type="Texture2D" uid="uid://hyn7cek608xv" path="res://assets/dr/sprites/party/noelle/light/walk/right_2.png" id="10_o1pxj"]
+[ext_resource type="Texture2D" uid="uid://b4o2ls4a506wq" path="res://assets/dr/sprites/party/noelle/light/walk/right_3.png" id="11_ku8is"]
+[ext_resource type="Texture2D" uid="uid://bo7ed04hj23u8" path="res://assets/dr/sprites/party/noelle/light/walk/right_4.png" id="12_mpj6q"]
+[ext_resource type="Texture2D" uid="uid://rviulwskp4ms" path="res://assets/dr/sprites/party/noelle/light/walk/up_1.png" id="13_3esin"]
+[ext_resource type="Texture2D" uid="uid://bus16pwco6lqh" path="res://assets/dr/sprites/party/noelle/light/walk/up_2.png" id="14_x0ojc"]
+[ext_resource type="Texture2D" uid="uid://cqcfsr08i2aei" path="res://assets/dr/sprites/party/noelle/light/walk/up_3.png" id="15_uh1og"]
+[ext_resource type="Texture2D" uid="uid://udypys7gpl3c" path="res://assets/dr/sprites/party/noelle/light/walk/up_4.png" id="16_w1w0t"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_6huo3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_1h8xp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_ewywd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_wrj4a")
+}],
+"loop": 1,
+"name": &"walk_down",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_rbg4e")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_6uk7h")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_exnj4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_i8l81")
+}],
+"loop": 1,
+"name": &"walk_left",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_q8lx4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_o1pxj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_ku8is")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_mpj6q")
+}],
+"loop": 1,
+"name": &"walk_right",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_3esin")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_x0ojc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_uh1og")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_w1w0t")
+}],
+"loop": 1,
+"name": &"walk_up",
+"speed": 4.0
+}]

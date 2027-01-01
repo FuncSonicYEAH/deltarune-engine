@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bwovi7tgrqoa0"]
+
+[ext_resource type="Script" path="res://src/engine/overworld/save_point_event.gd" id="1_455ey"]
+
+[node name="SavePointEvent" type="Node2D" unique_id=1287007897]
+script = ExtResource("1_455ey")

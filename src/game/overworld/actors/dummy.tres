@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="OverworldActorDef" format=3 uid="uid://cpjvg4ofmuwdh"]
+
+[ext_resource type="Script" uid="uid://cn0hdwt4ceygs" path="res://src/engine/overworld/overworld_actor_def.gd" id="1_5vdyc"]
+[ext_resource type="Texture2D" uid="uid://oe6bdk4j8ji5" path="res://assets/dr/sprites/enemies/dummy/idle.png" id="2_0e6go"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bp0ra"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_0e6go")
+}],
+"loop": 1,
+"name": &"alerted",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_0e6go")
+}],
+"loop": 1,
+"name": &"chasing",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_0e6go")
+}],
+"loop": 1,
+"name": &"frozen",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_0e6go")
+}],
+"loop": 1,
+"name": &"hurt",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_0e6go")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_0e6go")
+}],
+"loop": 1,
+"name": &"walk_down",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_0e6go")
+}],
+"loop": 1,
+"name": &"walk_left",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_0e6go")
+}],
+"loop": 1,
+"name": &"walk_right",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_0e6go")
+}],
+"loop": 1,
+"name": &"walk_up",
+"speed": 4.0
+}]
+
+[resource]
+script = ExtResource("1_5vdyc")
+id = &"dummy"
+display_name = "Dummy"
+walk_frames = SubResource("SpriteFrames_bp0ra")
+body_size = Vector2(27, 45)
+hitbox_offset = Vector2(0, 25)
+hitbox_size = Vector2(19, 14)

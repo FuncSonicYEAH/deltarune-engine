@@ -1,0 +1,34 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dr/sprites/world/events/savepoint_1.png" id="1_4y2nr"]
+[ext_resource type="Texture2D" path="res://assets/dr/sprites/world/events/savepoint_2.png" id="2_dckp3"]
+[ext_resource type="Texture2D" path="res://assets/dr/sprites/world/events/savepoint_3.png" id="3_a24ef"]
+[ext_resource type="Texture2D" path="res://assets/dr/sprites/world/events/savepoint_4.png" id="4_p3epa"]
+[ext_resource type="Texture2D" path="res://assets/dr/sprites/world/events/savepoint_5.png" id="5_bvjkh"]
+[ext_resource type="Texture2D" path="res://assets/dr/sprites/world/events/savepoint_6.png" id="6_tk6ss"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_4y2nr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_dckp3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_a24ef")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_p3epa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_bvjkh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_tk6ss")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 6.0
+}]

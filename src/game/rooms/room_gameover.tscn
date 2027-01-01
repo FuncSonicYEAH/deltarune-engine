@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://v2rc05qmms7s"]
+
+[ext_resource type="Script" path="res://src/engine/ui/dr_gameover_room.gd" id="1_gameover_room"]
+
+[node name="RoomGameover" type="Node2D"]
+script = ExtResource("1_gameover_room")
+room_name = "room_gameover"

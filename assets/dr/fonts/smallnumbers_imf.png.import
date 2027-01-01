@@ -1,0 +1,25 @@
+[remap]
+
+importer="font_data_image"
+type="FontFile"
+uid="uid://bdkyorxqsj84"
+path="res://.godot/imported/smallnumbers_imf.png-fe0b7c100ed7683e1f1893dbcce63a64.fontdata"
+
+[deps]
+
+source_file="res://assets/dr/fonts/smallnumbers_imf.png"
+dest_files=["res://.godot/imported/smallnumbers_imf.png-fe0b7c100ed7683e1f1893dbcce63a64.fontdata"]
+
+[params]
+
+character_ranges=PackedStringArray("\' \' -6 0 0", "48-57 -6 0 0", "\'+\' -6 0 0", "\'-\' -6 0 0", "\'%\' -6 0 0", "\'/\' 0 0 0", "\'.\' -10 0 0", "\'e\' -6 0 0", "\'i\' -6 0 0", "\'n\' -6 0 0", "\'f\' -6 0 0", "\'a\' -6 0 0")
+kerning_pairs=PackedStringArray()
+columns=21
+rows=1
+image_margin=Rect2i(0, 0, 0, 0)
+character_margin=Rect2i(0, 0, 0, 0)
+ascent=5
+descent=5
+fallbacks=[]
+compress=true
+scaling_mode=2

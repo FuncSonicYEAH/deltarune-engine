@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="OverworldActorDef" format=3 uid="uid://6mhryvd2mdsc"]
+
+[ext_resource type="Script" uid="uid://cn0hdwt4ceygs" path="res://src/engine/overworld/overworld_actor_def.gd" id="1_iwbta"]
+[ext_resource type="SpriteFrames" uid="uid://bi3ok12sqatx5" path="res://assets/dr/sprites/party/kris/dark/walk_frames.tres" id="2_ll8m7"]
+
+[resource]
+script = ExtResource("1_iwbta")
+id = &"kris_dark"
+display_name = "Kris"
+walk_frames = ExtResource("2_ll8m7")
+body_size = Vector2(19, 37)
+hitbox_offset = Vector2(0, 25)
+hitbox_size = Vector2(19, 14)

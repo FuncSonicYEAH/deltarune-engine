@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/engine/overworld/overworld_room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://src/engine/overworld/scenes/char_player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://src/engine/overworld/scenes/room_marker.tscn" id="3_marker"]
+[ext_resource type="PackedScene" path="res://src/engine/overworld/scenes/save_point_event.tscn" id="4_save"]
+
+[node name="M4RoomA" type="Node2D"]
+script = ExtResource("1_room")
+room_size = Vector2(640, 480)
+room_name = "m4_room_a"
+
+[node name="char_player" parent="." instance=ExtResource("2_player")]
+position = Vector2(160, 160)
+
+[node name="spawn" parent="." instance=ExtResource("3_marker")]
+position = Vector2(160, 160)
+marker_id = "spawn"
+
+[node name="save_point_marker" parent="." instance=ExtResource("3_marker")]
+position = Vector2(430, 450)
+marker_id = "save_point"
+facing = 90
+
+[node name="save_point" parent="." instance=ExtResource("4_save")]
+position = Vector2(420, 420)
+marker_id = "save_point"
+text = "* M4 SAVE TEXT."

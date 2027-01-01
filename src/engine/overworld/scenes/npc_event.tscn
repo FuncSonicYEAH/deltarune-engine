@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c535syg1ybfr4"]
+
+[ext_resource type="Script" path="res://src/engine/overworld/npc_event.gd" id="1_ape42"]
+
+[node name="NpcEvent" type="Node2D" unique_id=1924851439]
+script = ExtResource("1_ape42")

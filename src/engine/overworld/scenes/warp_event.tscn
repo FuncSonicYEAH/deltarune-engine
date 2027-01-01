@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://chukprajgg7sb"]
+
+[ext_resource type="Script" path="res://src/engine/overworld/warp_event.gd" id="1_rfdd3"]
+
+[node name="WarpEvent" type="Node2D" unique_id=195756719]
+script = ExtResource("1_rfdd3")

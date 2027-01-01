@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/engine/overworld/char_player.gd" id="1_1886l"]
+[ext_resource type="SpriteFrames" path="res://assets/dr/sprites/party/kris/dark/walk_frames.tres" id="2_wuuc0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vy0g6"]
+size = Vector2(19, 14)
+
+[node name="CharPlayer" type="CharacterBody2D" unique_id=1675322798]
+script = ExtResource("1_1886l")
+actor_id = "kris_dark"
+char_id = 0
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1952520547]
+sprite_frames = ExtResource("2_wuuc0")
+animation = &"walk_down"
+centered = false
+offset = Vector2(-9.5, -37)
+
+[node name="CollisionShape" type="CollisionShape2D" parent="." unique_id=41438122]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_vy0g6")

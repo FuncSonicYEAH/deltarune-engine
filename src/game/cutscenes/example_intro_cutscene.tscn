@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/game/cutscenes/example_intro_cutscene.gd" id="1_example"]
+
+[node name="ExampleIntroCutscene" type="Node"]
+script = ExtResource("1_example")
